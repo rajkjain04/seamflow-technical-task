@@ -10,6 +10,56 @@ export const LANDING = {
     secondary: "See how it works",
   },
 
+  /**
+   * The hero's animated demo: two example results played on a loop. Example
+   * content only, labelled as such on the page; it makes no request.
+   */
+  demo: {
+    label: "Example result",
+    tag: "Illustration",
+    ariaLabel: "Animated example of two classifications, shown as an illustration",
+    summary:
+      "Two example results. A hot dog with mustard meets all four criteria, so the result is Hot Dog. A pizza is real food but has no sausage and no split bun, so the result is Not Hot Dog.",
+    pause: "Pause the example",
+    play: "Play the example",
+    status: { received: "Image received", assessing: "Assessing", complete: "Complete", pending: "Pending" },
+    note: "Example content, shown to illustrate a result. Not a live classification.",
+    scenarios: [
+      {
+        image: "/samples/thumbs/hotdog-classic.jpg",
+        verdict: "hot_dog",
+        subject: "Hot dog with mustard",
+        criteria: {
+          real_food: { met: true, evidence: "A photograph of real food." },
+          sausage: { met: true, evidence: "A cooked, frankfurter-style sausage." },
+          split_bun: { met: true, evidence: "A split, elongated bread bun." },
+          assembled: { met: true, evidence: "The sausage sits inside the bun." },
+        },
+        record: [
+          { label: "Record", value: "3F9A12C4" },
+          { label: "Model", value: "claude-opus-5-5" },
+          { label: "Time to verdict", value: "4.0 s" },
+        ],
+      },
+      {
+        image: "/samples/thumbs/pizza.jpg",
+        verdict: "not_hot_dog",
+        subject: "Pizza with tomato and cheese",
+        criteria: {
+          real_food: { met: true, evidence: "A photograph of real food." },
+          sausage: { met: false, evidence: "No sausage is visible." },
+          split_bun: { met: false, evidence: "A flat, round base, not a split bun." },
+          assembled: { met: false, evidence: "No sausage in a bun." },
+        },
+        record: [
+          { label: "Record", value: "B71E05D2" },
+          { label: "Model", value: "claude-opus-5-5" },
+          { label: "Time to verdict", value: "3.8 s" },
+        ],
+      },
+    ],
+  },
+
   /** The hero's coded preview. Example content, labelled as such on the page. */
   preview: {
     label: "Example result",

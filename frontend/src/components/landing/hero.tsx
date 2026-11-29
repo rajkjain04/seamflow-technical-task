@@ -2,7 +2,7 @@ import { COPY } from "@/lib/copy";
 import { LANDING } from "@/lib/copy.landing";
 import { FEATURES } from "@/lib/features";
 import { Container, Eyebrow, PrimaryLink, TextLink } from "@/components/landing/primitives";
-import { ResultPreview } from "@/components/landing/result-preview";
+import { ScanDemo } from "@/components/landing/scan-demo";
 
 /** Dark, full-height band: the claim, the two actions, the product, then four facts. */
 export function Hero() {
@@ -36,7 +36,7 @@ export function Hero() {
           </p>
         </div>
 
-        <ResultPreview />
+        <ScanDemo />
       </Container>
 
       <div className="border-t border-border">
