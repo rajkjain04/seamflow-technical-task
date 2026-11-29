@@ -14,7 +14,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from starlette.datastructures import UploadFile
 
-from hotdog_api import db, rate_limit, records, storage
+from hotdog_api import db, rate_limit, records, samples, storage
 from hotdog_api.classify import classify_image, model_error_code
 from hotdog_api.errors import ApiError, ErrorCode
 from hotdog_api.policy import evaluate
@@ -75,6 +75,18 @@ def _fail(rid: str, code: ErrorCode, exc: Exception | None = None, detail: str |
     return ApiError(code)
 
 
+def _source(claimed: object, raw: bytes) -> str:
+    """Where the image came from. The form field is a claim, not a fact.
+
+    `sample` is kept only for the exact bytes of one of the six curated sample files, because the
+    landing page shows records marked `sample`. Anything else that claims it is stored as `upload`.
+    """
+    source = claimed if isinstance(claimed, str) and claimed in SOURCES else "upload"
+    if source == "sample" and not samples.is_sample(raw):
+        return "upload"
+    return source
+
+
 def _content_length(request: Request) -> int:
     try:
         return int(request.headers.get("content-length") or 0)
@@ -101,8 +113,7 @@ async def classify(request: Request) -> JSONResponse:
         if not isinstance(upload, UploadFile):
             raise ApiError(ErrorCode.BAD_REQUEST)
         raw = await upload.read(MAX_BYTES + 1)
-        source = form.get("source")
-        source = source if isinstance(source, str) and source in SOURCES else "upload"
+        source = _source(form.get("source"), raw)
 
         img = await run_in_threadpool(sanitize_image, raw)  # 3-4: raises the upload error codes itself
 

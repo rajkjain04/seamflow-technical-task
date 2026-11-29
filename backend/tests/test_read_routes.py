@@ -1,6 +1,9 @@
 """The read routes and the record DTO, with the database and storage replaced by fakes. No network."""
 
+import asyncio
 import uuid
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -33,7 +36,9 @@ DTO_KEYS = {
 }
 
 
-def row(*, minutes_ago: int = 0, content_safety: str = "ok", verdict: str = "hot_dog") -> dict[str, Any]:
+def row(
+    *, minutes_ago: int = 0, content_safety: str = "ok", verdict: str = "hot_dog", source: str = "upload"
+) -> dict[str, Any]:
     """A database row as psycopg returns it. `result` comes back from jsonb with its keys reordered."""
     output = classification(content_safety=content_safety).model_dump()
     output["criteria"] = dict(sorted(output["criteria"].items(), key=lambda kv: (len(kv[0]), kv[0])))
@@ -60,7 +65,7 @@ def row(*, minutes_ago: int = 0, content_safety: str = "ok", verdict: str = "hot
         "latency_ms": 4074,
         "input_tokens": 2977,
         "output_tokens": 314,
-        "source": "upload",
+        "source": source,
         "ip_hash": "0123456789abcdef",
     }
 
@@ -131,6 +136,98 @@ def test_list_pages_newest_first_with_a_cursor(client: TestClient, monkeypatch: 
     assert client.get("/api/classifications", params={"limit": 0}).status_code == 400
     assert client.get("/api/classifications", params={"limit": 101}).status_code == 400
     assert client.get("/api/classifications", params={"before": "yesterday"}).status_code == 400
+
+
+def test_showcase_returns_sample_records_as_public_dtos(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rows = [row(minutes_ago=m, source="sample", verdict=v) for m, v in ((0, "hot_dog"), (5, "not_hot_dog"))]
+    seen: dict[str, Any] = {}
+
+    async def list_showcase(limit: int = 6) -> list[dict[str, Any]]:
+        seen["limit"] = limit
+        return rows[:limit]
+
+    monkeypatch.setattr(records, "list_showcase", list_showcase)
+    res = client.get("/api/showcase")
+    assert res.status_code == 200
+    assert res.headers["cache-control"] == "public, max-age=60"
+    assert seen["limit"] == 6  # the default
+    body = res.json()
+    assert set(body) == {"items"}
+    assert body["items"] == [records.to_dto(r) for r in rows]  # the same DTO as one record
+    for item in body["items"]:
+        assert set(item) == DTO_KEYS
+        assert item["source"] == "sample"
+        assert item["image"]["url"] == f"/api/images/{SHA}"
+    # Nothing private anywhere in the response, at any depth.
+    for private in ("ip_hash", "0123456789abcdef", "input_tokens", "output_tokens", "image_key"):
+        assert private not in res.text
+
+
+def test_showcase_limit_is_bounded(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[int] = []
+
+    async def list_showcase(limit: int = 6) -> list[dict[str, Any]]:
+        seen.append(limit)
+        return []
+
+    monkeypatch.setattr(records, "list_showcase", list_showcase)
+    assert client.get("/api/showcase", params={"limit": 1}).json() == {"items": []}  # empty is not an error
+    assert client.get("/api/showcase", params={"limit": 12}).status_code == 200
+    assert seen == [1, 12]
+    for bad in (0, 13, -1, "many"):
+        res = client.get("/api/showcase", params={"limit": bad})
+        assert res.status_code == 400
+        assert res.json()["error"]["code"] == "BAD_REQUEST"
+    assert seen == [1, 12]
+
+
+def test_showcase_is_not_read_as_a_record_id(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    async def get_classification(record_id: uuid.UUID) -> dict[str, Any] | None:
+        raise AssertionError("the record route must not handle /api/showcase")
+
+    async def list_showcase(limit: int = 6) -> list[dict[str, Any]]:
+        return []
+
+    monkeypatch.setattr(records, "get_classification", get_classification)
+    monkeypatch.setattr(records, "list_showcase", list_showcase)
+    assert client.get("/api/showcase").json() == {"items": []}
+
+
+def test_list_showcase_asks_only_for_curated_safe_consistent_records(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The query itself, with the connection replaced: the filters that keep uploads off the landing page."""
+    seen: dict[str, Any] = {}
+
+    class Cursor:
+        async def fetchall(self) -> list[dict[str, Any]]:
+            return []
+
+    class Conn:
+        async def execute(self, query: str, params: dict[str, Any]) -> Cursor:
+            seen.update(query=" ".join(query.split()), params=params)
+            return Cursor()
+
+    @asynccontextmanager
+    async def connect() -> AsyncIterator[Conn]:
+        yield Conn()
+
+    monkeypatch.setattr(records, "connect", connect)
+    assert asyncio.run(records.list_showcase(limit=99)) == []
+    assert seen["params"] == {"limit": 12}  # clamped even if a caller skips the route's validation
+    for clause in (
+        "c.source = 'sample'",
+        "c.content_safety = 'ok'",
+        "c.consistent",
+        "DISTINCT ON (c.image_sha256)",
+        "ORDER BY c.image_sha256, c.created_at DESC",
+        "ORDER BY created_at DESC LIMIT %(limit)s",
+    ):
+        assert clause in seen["query"]
+    asyncio.run(records.list_showcase(limit=0))
+    assert seen["params"] == {"limit": 1}
 
 
 def test_stats_passes_the_counts_through(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:

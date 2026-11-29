@@ -3,13 +3,14 @@
 import hashlib
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 
-from hotdog_api import db, rate_limit, records, storage
+from hotdog_api import db, rate_limit, records, samples, storage
 from hotdog_api import settings as settings_module
 from hotdog_api.classify import Attempt, ClassifyFailed, ClassifyOk, ClassifyRefused
 from hotdog_api.errors import ApiError, ErrorCode
@@ -19,6 +20,7 @@ from main import app
 from tests.helpers import classification, jpeg_bytes, noisy_jpeg_bytes
 
 JPEG = jpeg_bytes((800, 600))
+SAMPLES_DIR = Path(__file__).resolve().parents[2] / "frontend" / "public" / "samples"
 
 
 def ok_result(**overrides: Any) -> ClassifyOk:
@@ -140,10 +142,41 @@ def test_the_verdict_comes_from_the_criteria_not_the_models_own_flag(
 
 
 def test_source_is_kept_when_known_and_defaults_to_upload(client: TestClient, fakes: SimpleNamespace) -> None:
-    post(client, data={"source": "sample"})
-    assert fakes.inserted["source"] == "sample"
+    for known in ("upload", "smoke", "eval"):
+        post(client, data={"source": known})
+        assert fakes.inserted["source"] == known
     post(client, data={"source": "anything-else"})
     assert fakes.inserted["source"] == "upload"
+    post(client)
+    assert fakes.inserted["source"] == "upload"
+
+
+def test_claiming_sample_is_not_enough(client: TestClient, fakes: SimpleNamespace) -> None:
+    """The landing page shows `sample` records, so the mark is never taken from the client."""
+    res = post(client, data={"source": "sample"})  # an ordinary image that says it is a sample
+    assert res.status_code == 201
+    assert fakes.inserted["source"] == "upload"
+
+
+def test_sample_is_kept_for_the_exact_bytes_of_an_allowlisted_image(
+    client: TestClient, fakes: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(samples, "SAMPLE_SHA256", frozenset({hashlib.sha256(JPEG).hexdigest()}))
+    post(client, JPEG, data={"source": "sample"})
+    assert fakes.inserted["source"] == "sample"
+    # The allowlist is on the bytes as received, so a re-encoded or altered copy does not count.
+    post(client, JPEG + b"\x00", data={"source": "sample"})
+    assert fakes.inserted["source"] == "upload"
+    # And it never upgrades a request that did not ask: an allowlisted image sent as an upload stays one.
+    post(client, JPEG)
+    assert fakes.inserted["source"] == "upload"
+
+
+@pytest.mark.skipif(not SAMPLES_DIR.is_dir(), reason="frontend/public/samples is not in this checkout")
+def test_a_real_sample_file_keeps_sample(client: TestClient, fakes: SimpleNamespace) -> None:
+    raw = (SAMPLES_DIR / "shoe.jpg").read_bytes()
+    assert post(client, raw, data={"source": "sample"}).status_code == 201
+    assert fakes.inserted["source"] == "sample"
 
 
 def test_an_upload_over_one_megabyte_is_accepted(client: TestClient, fakes: SimpleNamespace) -> None:

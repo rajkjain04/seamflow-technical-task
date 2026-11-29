@@ -1,10 +1,10 @@
-"""Read side: one record, the audit log page and the landing-page counts."""
+"""Read side: one record, the audit log page, the landing-page showcase and the counts."""
 
 import uuid
 from datetime import datetime
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Response
 
 from hotdog_api import records
 from hotdog_api.errors import ApiError, ErrorCode
@@ -28,6 +28,18 @@ async def list_many(
     rows = await records.list_classifications(limit=limit, before=before)
     next_before = rows[-1]["created_at"].isoformat() if len(rows) == limit else None
     return {"items": [records.to_dto(row) for row in rows], "next_before": next_before}
+
+
+@router.get("/showcase")
+async def showcase(response: Response, limit: Annotated[int, Query(ge=1, le=12)] = 6) -> dict[str, Any]:
+    """Real results for the landing page: the newest record of each curated sample image.
+
+    Its own path, not under `/classifications/`, so it can never be read as a record id. The same
+    answer suits every visitor, so it may be cached for a minute.
+    """
+    rows = await records.list_showcase(limit=limit)
+    response.headers["Cache-Control"] = "public, max-age=60"
+    return {"items": [records.to_dto(row) for row in rows]}
 
 
 @router.get("/stats")

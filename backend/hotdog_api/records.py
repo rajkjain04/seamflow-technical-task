@@ -72,6 +72,28 @@ async def list_classifications(limit: int = 25, before: datetime | None = None) 
         return await cur.fetchall()
 
 
+async def list_showcase(limit: int = 6) -> list[dict[str, Any]]:
+    """The newest record for each curated sample image, newest first: what the landing page may show.
+
+    `source = 'sample'` is set by the classify route only for the exact bytes of a sample file, so a
+    visitor's upload can never appear here. An image is left out if any record of it is sensitive,
+    because the image route withholds it then.
+    """
+    query = (
+        "SELECT * FROM ("
+        "  SELECT DISTINCT ON (c.image_sha256) c.* FROM classifications c"
+        "  WHERE c.source = 'sample' AND c.content_safety = 'ok' AND c.consistent"
+        "    AND NOT EXISTS ("
+        "      SELECT 1 FROM classifications s"
+        "      WHERE s.image_sha256 = c.image_sha256 AND s.content_safety = 'sensitive')"
+        "  ORDER BY c.image_sha256, c.created_at DESC"
+        ") latest ORDER BY created_at DESC LIMIT %(limit)s"
+    )
+    async with connect() as conn:
+        cur = await conn.execute(query, {"limit": min(max(limit, 1), 12)})
+        return await cur.fetchall()
+
+
 async def viewable_image_key(sha256: str) -> str | None:
     """The blob key for an image; None when it is unknown or any record of it is sensitive."""
     query = (
