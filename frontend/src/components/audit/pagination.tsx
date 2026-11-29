@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { RESULTS_COPY } from "@/lib/copy.results";
 import { auditPageHref, pageItems } from "@/lib/pagination";
+import { rise } from "@/components/audit/audit-table";
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-strong";
 const CELL = "inline-flex h-10 min-w-10 items-center justify-center border border-input px-3 text-sm tabular-nums";
@@ -17,6 +18,8 @@ type Props = {
   totalPages: number;
   /** Records on this page; the last page is usually short. */
   shown: number;
+  /** Step in the page's arrival sequence (`.rise-in`): after the last row above it. */
+  riseOrder: number;
 };
 
 /** Previous and Next, or a muted stand-in when there is nowhere to go. */
@@ -55,13 +58,13 @@ function Step({ to, direction }: { to: number | null; direction: "previous" | "n
  * rendered on the server, so it works without JavaScript and every page has
  * its own address. On a phone the numbers give way to "Page 2 of 6".
  */
-export function Pagination({ page, pageSize, total, totalPages, shown }: Props) {
+export function Pagination({ page, pageSize, total, totalPages, shown, riseOrder }: Props) {
   const copy = RESULTS_COPY.audit.pagination;
   const from = (page - 1) * pageSize + 1;
   const to = from + shown - 1;
 
   return (
-    <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="rise-in mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between" style={rise(riseOrder)}>
       <p className="text-sm text-muted-foreground">
         {copy.showing}{" "}
         <span className="font-medium text-foreground tabular-nums">

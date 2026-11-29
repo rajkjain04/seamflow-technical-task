@@ -6,7 +6,7 @@ import { RotateCw, X } from "lucide-react";
 import { getStats, listClassifications, MAX_AUDIT_PAGE } from "@/lib/api/backend";
 import { RESULTS_COPY } from "@/lib/copy.results";
 import { auditPageHref } from "@/lib/pagination";
-import { AuditTable } from "@/components/audit/audit-table";
+import { AuditTable, rise } from "@/components/audit/audit-table";
 import { Pagination } from "@/components/audit/pagination";
 import { StatTiles } from "@/components/audit/stat-tiles";
 
@@ -40,56 +40,52 @@ export default async function AuditPage({ searchParams }: Props) {
   const copy = RESULTS_COPY.audit;
 
   return (
-    <section className="flex-1 bg-background text-foreground">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20 lg:px-8">
-        <p className="text-xs uppercase tracking-wider text-muted-foreground">{copy.eyebrow}</p>
-        <h1 className="mt-4 text-4xl font-medium leading-none tracking-tight text-balance md:text-5xl">{copy.h1}</h1>
-        <p className="mt-4 max-w-[70ch] text-lg text-muted-foreground">{copy.body}</p>
-
-        <div className="mt-10">
-          <StatTiles stats={stats.kind === "ok" ? stats.stats : null} />
-        </div>
-
-        <div className="mt-10">
-          {list.kind === "unavailable" ? (
-            <div>
-              <div role="alert" className="border border-destructive px-4 py-4">
-                <p className="flex items-center gap-2 text-base font-medium text-destructive">
-                  <X aria-hidden="true" className="size-4" strokeWidth={2.5} />
-                  {copy.unavailable.heading}
-                </p>
-                <p className="mt-2 text-sm text-muted-foreground">{copy.unavailable.body}</p>
-              </div>
-              {/* A plain link, so the retry is a full request and not a cached client transition. */}
-              <a href={auditPageHref(page)} className={`${BUTTON} mt-6`}>
-                <RotateCw aria-hidden="true" className="size-4" strokeWidth={2} />
-                {copy.unavailable.action}
-              </a>
-            </div>
-          ) : list.page.items.length === 0 ? (
-            <div className="border border-dashed border-input px-6 py-14 text-center">
-              <p className="text-xl font-medium">{copy.empty.heading}</p>
-              <p className="mt-2 text-base text-muted-foreground">{copy.empty.body}</p>
-              <div className="mt-6 flex justify-center">
-                <Link href="/classify" className={BUTTON}>
-                  {copy.empty.action}
-                </Link>
-              </div>
-            </div>
-          ) : (
-            <>
-              <AuditTable items={list.page.items} />
-              <Pagination
-                page={page}
-                pageSize={list.page.page_size}
-                total={list.page.total}
-                totalPages={list.page.total_pages}
-                shown={list.page.items.length}
-              />
-            </>
-          )}
-        </div>
+    <>
+      <div className="mt-10">
+        <StatTiles stats={stats.kind === "ok" ? stats.stats : null} />
       </div>
-    </section>
+
+      <div className="mt-10">
+        {/* Whatever fills this slot arrives straight after the three stat tiles (0–2). */}
+        {list.kind === "unavailable" ? (
+          <div className="rise-in" style={rise(3)}>
+            <div role="alert" className="border border-destructive px-4 py-4">
+              <p className="flex items-center gap-2 text-base font-medium text-destructive">
+                <X aria-hidden="true" className="size-4" strokeWidth={2.5} />
+                {copy.unavailable.heading}
+              </p>
+              <p className="mt-2 text-sm text-muted-foreground">{copy.unavailable.body}</p>
+            </div>
+            {/* A plain link, so the retry is a full request and not a cached client transition. */}
+            <a href={auditPageHref(page)} className={`${BUTTON} mt-6`}>
+              <RotateCw aria-hidden="true" className="size-4" strokeWidth={2} />
+              {copy.unavailable.action}
+            </a>
+          </div>
+        ) : list.page.items.length === 0 ? (
+          <div className="rise-in border border-dashed border-input px-6 py-14 text-center" style={rise(3)}>
+            <p className="text-xl font-medium">{copy.empty.heading}</p>
+            <p className="mt-2 text-base text-muted-foreground">{copy.empty.body}</p>
+            <div className="mt-6 flex justify-center">
+              <Link href="/classify" className={BUTTON}>
+                {copy.empty.action}
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <>
+            <AuditTable items={list.page.items} />
+            <Pagination
+              page={page}
+              pageSize={list.page.page_size}
+              total={list.page.total}
+              totalPages={list.page.total_pages}
+              shown={list.page.items.length}
+              riseOrder={4 + list.page.items.length} // after the table header (3) and its rows (4 on)
+            />
+          </>
+        )}
+      </div>
+    </>
   );
 }
