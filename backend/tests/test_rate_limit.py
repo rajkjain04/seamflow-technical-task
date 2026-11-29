@@ -73,7 +73,7 @@ def test_check_ip_denies_a_client_already_at_a_limit(salt: None, hits: dict[str,
 
 
 def test_reserve_counts_the_upload_and_passes_at_the_limits(salt: None) -> None:
-    conn = FakeConn({"ip10m": 30, "ipday": 100, "global": 200})  # the counts after this upload
+    conn = FakeConn({"ip10m": 30, "ipday": 100, "global": 200})
     asyncio.run(rate_limit.reserve(conn, "key"))  # type: ignore[arg-type]
     assert conn.statements == ["INSERT"]
 

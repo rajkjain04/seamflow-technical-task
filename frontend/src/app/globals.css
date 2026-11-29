@@ -26,7 +26,6 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  /* Without these four, `bg-brand`, `border-brand` and `text-brand-strong` do not exist. */
   --color-brand: var(--brand);
   --color-brand-strong: var(--brand-strong);
   --color-brand-tint: var(--brand-tint);
@@ -46,13 +45,11 @@
     from { transform: translateY(-100%); }
     to { transform: translateY(400%); }
   }
-  /* Indeterminate progress bar: a 1/3-width segment sweeping across its track. */
   --animate-indeterminate: indeterminate 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
   @keyframes indeterminate {
     from { transform: translateX(-100%); }
     to { transform: translateX(300%); }
   }
-  /* Image placeholder: a soft highlight sweeping across while an image loads. */
   --animate-shimmer: shimmer 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   @keyframes shimmer {
     from { transform: translateX(-100%); }
@@ -60,7 +57,6 @@
   }
 }
 
-/* Naming trap: shadcn's `accent` is the hover surface. The brand colour is `--brand`. */
 :root {
   --radius: 0rem;
   --background: oklch(1 0 0);
@@ -89,7 +85,6 @@
   --skeleton-highlight: oklch(1 0 0 / 0.7);
 }
 
-/* A dark band is `<section className="dark bg-background text-foreground">`. No theme toggle. */
 .dark {
   --background: oklch(0 0 0);
   --foreground: oklch(1 0 0);
@@ -128,23 +123,11 @@
   }
 }
 
-/*
- * The typed headline (components/landing/typed-headline.tsx). Every character is
- * in the page from the first paint and only hidden until its turn (`--at`), so
- * the lines are laid out once and never re-wrap. The caret is each character's
- * ::after, shown for as long as that character is the newest (`--hold`).
- * With reduced motion none of this applies and the headline is simply there.
- */
 @layer components {
   @media (prefers-reduced-motion: no-preference) {
     .typed-char {
       animation: typed-char 1ms step-end var(--at) backwards;
     }
-    /*
-     * The caret is an empty inline box: its shadow is the bar and its font size
-     * sets the bar's height. An absolutely positioned bar would be simpler, but
-     * it splits the text into separate runs and the letters lose their kerning.
-     */
     .typed-char::after {
       content: "";
       font-size: 0.8em;
@@ -163,17 +146,6 @@
   from, to { visibility: visible; }
 }
 
-/*
- * Entrance motion for the results page (lib/motion.ts, components/result/stage.tsx).
- *
- * `data-anim` plays a one-shot entrance from the first paint. It is CSS alone,
- * so a server-rendered page animates before it hydrates and is complete if it
- * never does. Each keyframe set only has a `from`: the element ends as its own
- * styles say. `--i` staggers siblings and `--anim-delay` offsets one element or
- * a group. A <Stage> that is still below the fold when it mounts holds its
- * animations back ("armed") and releases them as it scrolls in ("shown").
- * Reduced motion and print get the finished page.
- */
 @property --i {
   syntax: "<number>";
   inherits: false;
@@ -193,16 +165,13 @@
     [data-anim="pop"] { animation-name: anim-pop; }
     [data-anim="grow-x"] { animation-name: anim-grow-x; transform-origin: left center; }
     [data-anim="grow-y"] { animation-name: anim-grow-y; transform-origin: center bottom; }
-    /* For an SVG stroke with pathLength="1". */
     [data-anim="draw"] { animation-name: anim-draw; stroke-dasharray: 1; }
 
-    /* Important, so an armed element stays hidden whatever utilities it carries. */
     [data-stage="armed"][data-anim],
     [data-stage="armed"] [data-anim] {
       animation: none !important;
       opacity: 0 !important;
     }
-    /* A stage that waited for the scroll has no reason to wait again for its turn in the page's opening sequence. */
     [data-stage="shown"] {
       --stage-delay: 0ms !important;
     }
@@ -240,14 +209,6 @@
   }
 }
 
-/*
- * Scroll reveal (components/landing/reveal-on-scroll.tsx). Markup only marks a
- * block with `data-reveal`, which hides nothing: the server render, a page
- * without JavaScript, print and reduced motion all show everything. The observer
- * sets "pending" on blocks still below the fold and "shown" as each scrolls in.
- * In the components layer so a utility on the same element wins; do not put
- * `data-reveal` on an element that has its own transition, wrap it instead.
- */
 @layer components {
   @media screen and (prefers-reduced-motion: no-preference) {
     [data-reveal="pending"] {
@@ -260,34 +221,16 @@
         translate 600ms cubic-bezier(0.22, 1, 0.36, 1);
       transition-delay: calc(var(--reveal-order, 0) * 70ms);
     }
-    /*
-     * A list whose items are "pending" in the server markup (the sample tiles)
-     * depends on its script to reveal them. Until the script marks the list
-     * `data-armed`, this shows the items anyway after two seconds, so a script
-     * that never arrives cannot leave them hidden.
-     */
     [data-reveal-list]:not([data-armed]) > [data-reveal="pending"] {
       animation: reveal-failsafe 1ms linear 2s forwards;
     }
   }
 }
 
-
 @keyframes reveal-failsafe {
   to { opacity: 1; translate: none; }
 }
 
-/*
- * Audit log motion.
- * `.skeleton-wave` is a placeholder block: a solid --skeleton fill, plus a soft band of
- * light that sweeps across it. Give each block `--wave-order` (0, 1, 2...) and
- * the sweep runs down the page as a wave instead of every block flashing at once.
- * (Not `.shimmer`: shadcn/tailwind.css already defines that as a text effect.)
- * `.rise-in` is for content arriving: it fades up from a slight blur, in order of
- * `--rise-order` (0, 1, 2...), 45 ms apart.
- * Both are gated on motion preference: with reduced motion the placeholders are
- * still, and content is simply there, with no delay and nothing hidden.
- */
 @layer components {
   .skeleton-wave {
     position: relative;

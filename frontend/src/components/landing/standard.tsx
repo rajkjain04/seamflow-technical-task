@@ -5,7 +5,6 @@ import { VerdictStamp } from "@/components/shared/verdict-stamp";
 
 const CRITERIA = ["real_food", "sausage", "split_bun", "assembled"] as const;
 
-/** Dark band: the published standard, the rule, and three cases that test it. */
 export function Standard() {
   const { standard } = LANDING;
 

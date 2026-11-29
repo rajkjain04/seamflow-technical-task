@@ -7,7 +7,6 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
 import { Toaster } from "@/components/ui/sonner";
 
-// Figtree for text; Geist Mono only for ids, hashes, timestamps and latencies.
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree", display: "swap" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
@@ -15,7 +14,6 @@ export const metadata: Metadata = {
   title: { default: COPY.meta.homeTitle, template: COPY.meta.titleTemplate },
   description: COPY.brand.metaDescription,
   applicationName: COPY.brand.name,
-  // A demonstration deployment: keep it out of search indexes (see also robots.ts).
   robots: { index: false, follow: false },
 };
 

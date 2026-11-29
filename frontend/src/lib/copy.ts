@@ -1,7 +1,3 @@
-/**
- * All product copy lives here. British English. Tone: precise, calm, slightly
- * dry. Numbers over adjectives, no exclamation marks.
- */
 export const COPY = {
   brand: {
     name: "HOTDOG",
@@ -85,7 +81,6 @@ export const COPY = {
 
   demoBanner:
     "Demo environment. Images you upload are stored and can be seen by anyone with the link. Don't upload personal or confidential images.",
-  // Use this wording once the audit log (FEATURES.auditLog) is live.
   demoBannerWithAuditLog:
     "Demo environment. Images you upload are stored and can be seen by anyone with the link or the audit log. Don't upload personal or confidential images.",
 
@@ -200,7 +195,6 @@ export const COPY = {
     heic: "iPhone HEIC photos aren't supported. Export the photo as JPEG, or take a screenshot of it.",
   },
 
-  /** One message per API error code. The backend returns the code; the UI shows this text. */
   errors: {
     BAD_REQUEST: "That request wasn't valid. Choose one image and try again.",
     NOT_FOUND: "We couldn't find that record. Check the link and try again.",

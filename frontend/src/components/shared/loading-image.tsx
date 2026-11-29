@@ -4,23 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { ImageOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** How long an image may load before the placeholder says so in words. */
 const SLOW_AFTER_MS = 2500;
 
 type State = "initial" | "loading" | "loaded" | "error";
 
-/**
- * An `<img>` with a loading state, for a fixed-size box. The parent must be
- * `relative` with its own size; everything here is laid over it.
- *
- * - While the image loads: a shimmering placeholder. If it takes longer than
- *   SLOW_AFTER_MS, the placeholder also says "Loading image…".
- * - When it arrives it fades in. An image already in the cache shows at once,
- *   with no fade and no flash.
- * - If it fails: an icon and a short message, never a broken-image glyph.
- * - The server markup is a normal `<img>`, so without JavaScript the image still
- *   shows; the script only adds the states above.
- */
 export function LoadingImage({
   src,
   alt,
@@ -38,8 +25,6 @@ export function LoadingImage({
   const [state, setState] = useState<State>("initial");
   const [slow, setSlow] = useState(false);
 
-  // An image in the server markup can finish, or fail, before React attaches its
-  // handlers, and then neither event ever fires. So read the element on mount.
   useEffect(() => {
     const img = ref.current;
     if (!img) return;
@@ -94,7 +79,6 @@ export function LoadingImage({
           onError={() => setState("error")}
           className={cn(
             className,
-            // Only an image that was seen loading fades in; a cached one is never hidden.
             state === "loading" && "opacity-0",
             state === "loaded" && "opacity-100 transition-opacity duration-500 ease-out",
           )}

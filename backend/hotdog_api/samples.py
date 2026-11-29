@@ -1,10 +1,4 @@
-"""The six curated sample images, identified by the SHA-256 of their exact file bytes.
-
-The files are `frontend/public/samples/<slug>.jpg`. A sample tile and `scripts/seed.sh` both post those
-bytes unchanged, so the hash of the raw upload tells a real sample from anything that merely claims to
-be one. The landing page shows only records marked `sample`, so that mark has to be earned here and is
-never taken from the client. `tests/test_samples.py` recomputes these from the files.
-"""
+"""The six curated sample images, identified by the SHA-256 of their exact file bytes."""
 
 import hashlib
 

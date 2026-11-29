@@ -11,11 +11,6 @@ export type ImageFacts = { width: number; height: number; bytes: number };
 const SLOW_AFTER_S = 8;
 const VERY_SLOW_AFTER_S = 15;
 
-/**
- * Replaces the drop area while a classification runs. The timer is real
- * elapsed time; there is no progress bar because there is no real progress
- * to report beyond the two stages.
- */
 export function WaitingPanel({
   stage,
   previewUrl,
@@ -28,7 +23,6 @@ export function WaitingPanel({
   previewUrl: string;
   label: string;
   facts: ImageFacts | null;
-  /** `performance.now()` at the moment the user started. */
   startedAt: number;
   onCancel: () => void;
 }) {
@@ -49,7 +43,6 @@ export function WaitingPanel({
   return (
     <div data-testid="waiting" data-stage={stage} className="border border-border">
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted lg:aspect-[2/1]">
-        {/* A blob or sample URL chosen by the user: plain <img>, no optimisation pipeline. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={previewUrl}

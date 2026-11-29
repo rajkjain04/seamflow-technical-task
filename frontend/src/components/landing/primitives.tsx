@@ -2,22 +2,14 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** Layout and type devices shared by the landing sections. Server Components only. */
-
 export function Container({ className, children }: { className?: string; children: React.ReactNode }) {
   return <div className={cn("mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8", className)}>{children}</div>;
 }
 
-/**
- * Marks an element to rise in once as it scrolls into view. Spread it on a block:
- * `<li {...reveal(index)}>`. `order` staggers blocks that arrive together.
- * Nothing is hidden by this alone; see RevealOnScroll and `[data-reveal]` in globals.css.
- */
 export function reveal(order = 0) {
   return { "data-reveal": "", style: { "--reveal-order": order } as React.CSSProperties };
 }
 
-/** Takes any `<p>` prop, so an eyebrow that stands alone can be given `{...reveal(n)}`. */
 export function Eyebrow({ className, ...props }: React.ComponentProps<"p">) {
   return <p className={cn("text-xs uppercase tracking-wider text-muted-foreground", className)} {...props} />;
 }
@@ -43,7 +35,6 @@ export function SectionHeading({
   );
 }
 
-/** The one filled button. Always on a dark band, so the focus ring is the foreground colour. */
 export function PrimaryLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <Link
@@ -56,7 +47,6 @@ export function PrimaryLink({ href, children }: { href: string; children: React.
   );
 }
 
-/** An underlined text link that takes the colour of the band it sits on. */
 export function TextLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <Link

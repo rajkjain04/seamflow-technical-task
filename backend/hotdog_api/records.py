@@ -19,7 +19,6 @@ _COLUMNS = (
 )
 _PLACEHOLDERS = ", ".join(f"%({name})s" for name in _COLUMNS.split(", "))
 _INSERT = f"INSERT INTO classifications ({_COLUMNS}) VALUES ({_PLACEHOLDERS})"
-# Columns that go to the client unchanged. Never ip_hash, never token counts.
 _ANSWER = ("verdict", "subject", "explanation", "confidence", "content_safety")
 _PROVENANCE = ("model", "prompt_version", "schema_version", "policy_version", "latency_ms", "source")
 
@@ -29,8 +28,8 @@ class StoredImage:
     """The sanitised JPEG as stored: what `sanitize` and `storage` produced for this upload."""
 
     sha256: str
-    key: str  # images/<sha256>.jpg
-    size: int  # bytes
+    key: str
+    size: int
     width: int
     height: int
     thumb_b64: str
@@ -60,12 +59,7 @@ async def get_classification(record_id: UUID) -> dict[str, Any] | None:
 
 
 async def list_page(page: int, page_size: int) -> tuple[list[dict[str, Any]], int]:
-    """One page of records, newest first, and the total number of records.
-
-    `count(*) OVER ()` is evaluated before LIMIT and OFFSET, so the rows and the total come from one
-    statement and one snapshot: they always agree. `id` breaks ties between records created in the same
-    instant, so the order is total and no record is skipped or repeated across pages.
-    """
+    """One page of records, newest first, and the total number of records."""
     page_size = min(max(page_size, 1), 100)
     query = (
         "SELECT *, count(*) OVER () AS total_count FROM classifications "
@@ -76,18 +70,12 @@ async def list_page(page: int, page_size: int) -> tuple[list[dict[str, Any]], in
         rows = await (await conn.execute(query, params)).fetchall()
         if rows:
             return rows, rows[0]["total_count"]
-        # Past the last page there is no row to carry the total, so count separately.
         row = await (await conn.execute("SELECT count(*) AS total FROM classifications")).fetchone()
         return [], row["total"] if row else 0
 
 
 async def list_showcase(limit: int = 6) -> list[dict[str, Any]]:
-    """The newest record for each curated sample image, newest first: what the landing page may show.
-
-    `source = 'sample'` is set by the classify route only for the exact bytes of a sample file, so a
-    visitor's upload can never appear here. An image is left out if any record of it is sensitive,
-    because the image route withholds it then.
-    """
+    """The newest record for each curated sample image, newest first: what the landing page may show."""
     query = (
         "SELECT * FROM ("
         "  SELECT DISTINCT ON (c.image_sha256) c.* FROM classifications c"
@@ -135,7 +123,6 @@ def to_dto(row: dict[str, Any]) -> dict[str, Any]:
     image = {"sha256": sha, "url": f"/api/images/{sha}"} | size
     dto: dict[str, Any] = {"id": str(row["id"]), "created_at": row["created_at"].isoformat()}
     dto |= {key: row[key] for key in _ANSWER + _PROVENANCE}
-    # jsonb does not keep key order, so the criteria are rebuilt in the order of the Standard.
     criteria = {name: result["criteria"][name] for name, _ in CRITERIA}
     dto |= {"description": result["description"], "criteria": criteria}
     dto |= {"image": None if sensitive else image, "thumb_b64": None if sensitive else row["thumb_b64"]}

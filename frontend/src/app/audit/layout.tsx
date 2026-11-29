@@ -5,12 +5,6 @@ import { TypedHeadline, typeOut } from "@/components/landing/typed-headline";
 const copy = RESULTS_COPY.audit;
 const typing = typeOut([copy.h1]);
 
-/**
- * The audit log's frame and header. A layout, not part of the page, so it stays
- * mounted while the loading state gives way to the records and while the reader
- * moves between pages: the headline types itself out once per visit, not on
- * every page change. The intro line rises in when the typing is done.
- */
 export default function AuditLayout({ children }: { children: React.ReactNode }) {
   return (
     <section className="flex-1 bg-background text-foreground">

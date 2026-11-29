@@ -1,14 +1,10 @@
-"""The HOTDOG Hot Dog Standard and the prompt that applies it.
-
-The prompt is code: bump PROMPT_VERSION on any edit.
-"""
+"""The HOTDOG Hot Dog Standard and the prompt that applies it."""
 # ruff: noqa: E501  (prompt paragraphs are single long lines on purpose)
 
 STANDARD_VERSION = "hotdog-standard-v1.0"
 PROMPT_VERSION = "hotdog-classify-v2"
 USER_PROMPT = "Classify this image against the HOTDOG Hot Dog Standard."
 
-# (field name, label) in the row order of the criteria table on the results page.
 CRITERIA: tuple[tuple[str, str], ...] = (
     ("real_food", "Real food"),
     ("sausage", "Sausage"),

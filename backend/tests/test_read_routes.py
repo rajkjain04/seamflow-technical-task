@@ -128,15 +128,15 @@ def test_list_returns_numbered_pages(client: TestClient, monkeypatch: pytest.Mon
     monkeypatch.setattr(records, "list_page", fake_list_page(rows, seen))
 
     first = client.get("/api/classifications", params={"page_size": 2}).json()
-    assert seen == {"page": 1, "page_size": 2}  # page defaults to 1
+    assert seen == {"page": 1, "page_size": 2}
     assert [item["id"] for item in first["items"]] == [str(r["id"]) for r in rows[:2]]
     assert {k: first[k] for k in ("page", "page_size", "total", "total_pages")} == {
         "page": 1,
         "page_size": 2,
         "total": 5,
-        "total_pages": 3,  # 5 records in pages of 2: 2 + 2 + 1
+        "total_pages": 3,
     }
-    assert set(first["items"][0]) == DTO_KEYS  # the window column never reaches the client
+    assert set(first["items"][0]) == DTO_KEYS
 
     last = client.get("/api/classifications", params={"page": 3, "page_size": 2}).json()
     assert [item["id"] for item in last["items"]] == [str(rows[4]["id"])]
@@ -144,7 +144,7 @@ def test_list_returns_numbered_pages(client: TestClient, monkeypatch: pytest.Mon
 
     past_the_end = client.get("/api/classifications", params={"page": 4, "page_size": 2}).json()
     assert past_the_end["items"] == []
-    assert past_the_end["total"] == 5  # still known, so the page can send the reader back
+    assert past_the_end["total"] == 5
 
     default = client.get("/api/classifications").json()
     assert seen == {"page": 1, "page_size": 25}
@@ -181,15 +181,14 @@ def test_showcase_returns_sample_records_as_public_dtos(
     res = client.get("/api/showcase")
     assert res.status_code == 200
     assert res.headers["cache-control"] == "public, max-age=60"
-    assert seen["limit"] == 6  # the default
+    assert seen["limit"] == 6
     body = res.json()
     assert set(body) == {"items"}
-    assert body["items"] == [records.to_dto(r) for r in rows]  # the same DTO as one record
+    assert body["items"] == [records.to_dto(r) for r in rows]
     for item in body["items"]:
         assert set(item) == DTO_KEYS
         assert item["source"] == "sample"
         assert item["image"]["url"] == f"/api/images/{SHA}"
-    # Nothing private anywhere in the response, at any depth.
     for private in ("ip_hash", "0123456789abcdef", "input_tokens", "output_tokens", "image_key"):
         assert private not in res.text
 
@@ -202,7 +201,7 @@ def test_showcase_limit_is_bounded(client: TestClient, monkeypatch: pytest.Monke
         return []
 
     monkeypatch.setattr(records, "list_showcase", list_showcase)
-    assert client.get("/api/showcase", params={"limit": 1}).json() == {"items": []}  # empty is not an error
+    assert client.get("/api/showcase", params={"limit": 1}).json() == {"items": []}
     assert client.get("/api/showcase", params={"limit": 12}).status_code == 200
     assert seen == [1, 12]
     for bad in (0, 13, -1, "many"):
@@ -245,7 +244,7 @@ def test_list_showcase_asks_only_for_curated_safe_consistent_records(
 
     monkeypatch.setattr(records, "connect", connect)
     assert asyncio.run(records.list_showcase(limit=99)) == []
-    assert seen["params"] == {"limit": 12}  # clamped even if a caller skips the route's validation
+    assert seen["params"] == {"limit": 12}
     for clause in (
         "c.source = 'sample'",
         "c.content_safety = 'ok'",
@@ -297,7 +296,7 @@ def test_image_is_served_as_a_jpeg_with_safe_headers(
 
 
 def test_image_is_404_when_unknown_or_withheld(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    _patch_image(monkeypatch, None, b"never read")  # no record, or a record marks the image sensitive
+    _patch_image(monkeypatch, None, b"never read")
     res = client.get(f"/api/images/{SHA}")
     assert res.status_code == 404
     assert res.json()["error"]["code"] == "NOT_FOUND"

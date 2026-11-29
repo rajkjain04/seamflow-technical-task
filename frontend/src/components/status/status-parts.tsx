@@ -13,7 +13,6 @@ const TONE: Record<Tone, { icon: typeof Check; className: string }> = {
 
 const PILL = "inline-flex h-7 items-center gap-1.5 border px-2 text-sm font-medium";
 
-/** Icon plus words, never colour alone. */
 export function State({ tone, children }: { tone: Tone; children: React.ReactNode }) {
   const { icon: Icon, className } = TONE[tone];
   return (
@@ -24,7 +23,6 @@ export function State({ tone, children }: { tone: Tone; children: React.ReactNod
   );
 }
 
-/** Same footprint as `State`, so nothing shifts when the result replaces it. */
 export function PendingState({ children }: { children: React.ReactNode }) {
   return (
     <span className={cn(PILL, "border-border text-muted-foreground")}>

@@ -15,7 +15,6 @@ import { CLASSIFY_COPY } from "@/lib/copy.classify";
 import { FEATURES } from "@/lib/features";
 import { measureImage, prepareImage } from "@/lib/image/prepare.client";
 
-/** What the file picker offers. Drops and renamed files are checked again in `checkFile`. */
 const ACCEPT = {
   "image/jpeg": [".jpg", ".jpeg"],
   "image/png": [".png"],
@@ -23,12 +22,10 @@ const ACCEPT = {
 };
 const ACCEPTED_TYPES = Object.keys(ACCEPT);
 const ACCEPTED_EXTENSIONS = Object.values(ACCEPT).flat();
-/** The original is downscaled in the browser, so this only stops absurd files being decoded. */
 const MAX_ORIGINAL_BYTES = 20 * 1024 * 1024;
 
 type Input = { kind: "file"; file: File } | { kind: "sample"; slug: SampleSlug };
 
-/** An image ready to send. Kept after a retryable failure so "Try again" resends the same bytes. */
 type Prepared = { blob: Blob; source: ClassifySource; previewUrl: string; label: string; facts: ImageFacts | null };
 
 type View =
@@ -54,28 +51,19 @@ function isHeic(file: File): boolean {
   return type === "image/heic" || type === "image/heif" || ext === ".heic" || ext === ".heif";
 }
 
-/** Rejections the browser can make before anything is uploaded. Returns the message, or null to go ahead. */
 function checkFile(file: File): string | null {
   if (isHeic(file)) return COPY.clientErrors.heic;
   const type = file.type.toLowerCase();
-  // Some drag sources give no MIME type; fall back to the extension. The backend checks the bytes.
   const supported = type ? ACCEPTED_TYPES.includes(type) : ACCEPTED_EXTENSIONS.includes(extensionOf(file.name));
   if (!supported) return COPY.errors.UNSUPPORTED_TYPE;
   if (file.size > MAX_ORIGINAL_BYTES) return CLASSIFY_COPY.problem.tooLarge;
   return null;
 }
 
-/**
- * The whole upload flow: choose, drop or pick a sample; prepare in the browser;
- * post to `/api/classify`; follow `result_url`. One client component, so the
- * page itself stays a Server Component. `notice` (the public-storage notice)
- * always sits directly under the upload control; `aside` is the panel beside it.
- */
 export function Classifier({ aside, notice }: { aside: React.ReactNode; notice: React.ReactNode }) {
   const router = useRouter();
   const [view, setView] = useState<View>({ name: "idle" });
 
-  // The lock is a ref as well as state: a double click fires twice before React re-renders.
   const lockRef = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
   const preparedRef = useRef<Prepared | null>(null);
@@ -104,7 +92,6 @@ export function Classifier({ aside, notice }: { aside: React.ReactNode; notice: 
     });
   }
 
-  /** Sends a prepared image. The caller holds the lock. */
   async function send(prepared: Prepared, startedAt: number, controller: AbortController) {
     setView({
       name: "waiting",
@@ -119,7 +106,6 @@ export function Classifier({ aside, notice }: { aside: React.ReactNode; notice: 
     if (controller.signal.aborted) return; // cancelled: `cancel` has already reset the page
 
     if (outcome.ok) {
-      // The lock stays held: the page is leaving for the result.
       setView((current) => (current.name === "waiting" ? { ...current, stage: "opening" } : current));
       router.push(outcome.resultUrl);
       return;
@@ -186,7 +172,6 @@ export function Classifier({ aside, notice }: { aside: React.ReactNode; notice: 
       return;
     }
 
-    // A sample: the same path as an upload, sent unchanged (it is already a small JPEG).
     const { slug } = input;
     const label = `${slug}.jpg`;
     setView({
@@ -247,7 +232,6 @@ export function Classifier({ aside, notice }: { aside: React.ReactNode; notice: 
       showProblem(CLASSIFY_COPY.problem.multiple);
       return;
     }
-    // A file the picker filter rejected still goes through `checkFile`, which has the specific message.
     void start({ kind: "file", file: accepted[0] ?? rejections[0].file });
   }
 
@@ -263,8 +247,6 @@ export function Classifier({ aside, notice }: { aside: React.ReactNode; notice: 
     onDrop,
   });
 
-  // Dropzone handlers are off while a classification runs, so this wrapper stops the
-  // browser from navigating to a dropped file, and explains why a dropped link does nothing.
   function onWrapperDrop(event: React.DragEvent<HTMLDivElement>) {
     event.preventDefault();
     const types = Array.from(event.dataTransfer.types);
@@ -274,7 +256,6 @@ export function Classifier({ aside, notice }: { aside: React.ReactNode; notice: 
   }
 
   useEffect(() => {
-    // Restored from the back/forward cache after a result: start clean.
     const onPageShow = (event: PageTransitionEvent) => {
       if (!event.persisted) return;
       lockRef.current = false;
@@ -289,8 +270,6 @@ export function Classifier({ aside, notice }: { aside: React.ReactNode; notice: 
     };
   }, []);
 
-  // A sample tile sits below the drop area, so the progress or the problem it causes can
-  // appear out of view. Bring the panel back into view when it changes.
   const panelState = view.name === "problem" ? `problem-${view.id}` : view.name;
   useEffect(() => {
     const panel = panelRef.current;
@@ -308,7 +287,6 @@ export function Classifier({ aside, notice }: { aside: React.ReactNode; notice: 
       <div {...getRootProps()}>
         <input {...getInputProps()} data-testid="file-input" />
 
-        {/* DOM order is panel, aside, samples. On small screens the samples move up, under the drop area. */}
         <div className="mt-10 grid grid-cols-1 gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-y-14">
           <div ref={panelRef} className="order-1 scroll-mt-20">
             {view.name === "problem" && (

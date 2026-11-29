@@ -6,7 +6,6 @@ import { COPY } from "@/lib/copy";
 
 export const metadata: Metadata = { title: COPY.classify.title };
 
-/** A Server Component: the upload flow is the one client component, `Classifier`. */
 export default function ClassifyPage() {
   const { classify } = COPY;
 
@@ -17,7 +16,6 @@ export default function ClassifyPage() {
         <h1 className="mt-4 text-4xl font-medium leading-none tracking-tight md:text-5xl">{classify.h1}</h1>
         <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{classify.subhead}</p>
 
-        {/* The notice that uploads are stored and public sits under the upload control at every width. */}
         <Classifier aside={<WhatHappens />} notice={<DemoBanner />} />
       </div>
     </section>

@@ -3,14 +3,7 @@ import { RESULTS_COPY } from "@/lib/copy.results";
 import type { ClassificationRecord } from "@/lib/api/backend";
 import { ASSESSED, CRITERIA_ORDER, at } from "@/components/result/criteria-sequence";
 
-/**
- * The count, ticking up as each criterion is met. Only the final figure is
- * text. The figures before it are drawn by CSS, so they are never read out,
- * selected or copied, and each one covers the last as it arrives. Without
- * motion, or on paper, only the final figure is there.
- */
 function Count({ met }: { met: readonly boolean[] }) {
-  // When the count reaches 1, 2, …: the moment the row that adds to it gets its outcome.
   const reachedAt = met.flatMap((isMet, i) => (isMet ? [ASSESSED.outcome(i)] : []));
   const total = reachedAt.length;
 
@@ -37,12 +30,6 @@ function Count({ met }: { met: readonly boolean[] }) {
   );
 }
 
-/**
- * The assessment at a glance: one box per criterion, in table order, and the
- * count in words. A met criterion fills its box, but the words carry the
- * meaning. The boxes are there from the start, so a criterion that is not met
- * leaves a visible gap; each fill lands as its row in the table gets its outcome.
- */
 export function CriteriaTally({ criteria, className }: { criteria: ClassificationRecord["criteria"]; className?: string }) {
   const { tally } = RESULTS_COPY.result;
   const met = CRITERIA_ORDER.map((key) => criteria[key].met);

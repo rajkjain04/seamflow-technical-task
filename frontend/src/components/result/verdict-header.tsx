@@ -6,18 +6,6 @@ import { HotDogArt } from "@/components/result/hot-dog-art";
 import { recordHandle } from "@/components/result/record-format";
 import { VerdictHeading } from "@/components/result/verdict-heading";
 
-/**
- * The top of a result: which record this is, the verdict as the page heading,
- * and what the verdict means.
- *
- * It opens the page: the record line first, the stamp pressed down after it,
- * the drawing beside the stamp, and the note last. Always above the fold, so it
- * plays from the first paint and needs no <Stage>.
- *
- * A grid, so the one drawing has a place at every width: beside the stamp when
- * there is room, and on a phone, where the longer stamp fills the line, at the
- * end of the record line above it.
- */
 export function VerdictHeader({ record }: { record: ClassificationRecord }) {
   const copy = RESULTS_COPY.result;
 

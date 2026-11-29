@@ -3,10 +3,8 @@ import { COPY } from "@/lib/copy";
 import { LANDING } from "@/lib/copy.landing";
 import { Container, SectionHeading, reveal } from "@/components/landing/primitives";
 
-/** Column spans for the unequal grid: wide, narrow, narrow, wide. */
 const SPANS = ["lg:col-span-7", "lg:col-span-5", "lg:col-span-5", "lg:col-span-7"] as const;
 
-/** White band: four capabilities, each with the specifics that back the claim. */
 export function Capabilities() {
   const { capabilities } = LANDING;
   const { eyebrow, heading } = COPY.landing.capabilities;
@@ -20,7 +18,6 @@ export function Capabilities() {
 
         <ul className="mt-12 grid border-l border-t border-border lg:mt-16 lg:grid-cols-12">
           {capabilities.items.map((item, index) => (
-            // Two cards to a row on a desktop, so the stagger restarts on each row.
             <li
               key={item.label}
               {...reveal(index % 2)}

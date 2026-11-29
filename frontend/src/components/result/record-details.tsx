@@ -4,16 +4,8 @@ import { RESULTS_COPY } from "@/lib/copy.results";
 import { seq } from "@/lib/motion";
 import { formatIsoUtc, formatLatency, recordHandle } from "@/components/result/record-format";
 
-/**
- * The grid appears just after the section's heading and its rows follow
- * 45 ms apart, so the last has landed about a second after the heading began.
- */
 const TIMING = { "--anim-delay": "80ms", "--anim-step": "45ms", "--anim-ms": "500ms" } as CSSProperties;
 
-/**
- * In the two-column layout an odd last row spans both columns, so the grid never ends in an empty cell.
- * The cell and its borders stay put; the label and the value rise into it, `i` steps after the grid appears.
- */
 function Row({ i, label, children }: { i: number; label: string; children: React.ReactNode }) {
   return (
     <div className="grid grid-cols-1 gap-1 border-b border-r border-border px-4 py-3 sm:grid-cols-[12rem_minmax(0,1fr)] sm:items-center sm:gap-4 lg:last:odd:col-span-2">
@@ -27,7 +19,6 @@ function Row({ i, label, children }: { i: number; label: string; children: React
   );
 }
 
-/** The record behind the answer: its id, when it was made, how long it took, and the image size. */
 export function RecordDetails({ record }: { record: ClassificationRecord }) {
   const copy = RESULTS_COPY.result;
   const labels = copy.record;

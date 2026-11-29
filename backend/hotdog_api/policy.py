@@ -12,7 +12,6 @@ Verdict = Literal["hot_dog", "not_hot_dog"]
 @dataclass(frozen=True)
 class Decision:
     verdict: Verdict
-    # False when the model's own is_hot_dog disagreed with its criteria. Stored and logged, never shown.
     consistent: bool
     policy_version: str = POLICY_VERSION
 

@@ -16,13 +16,10 @@ type Props = {
   pageSize: number;
   total: number;
   totalPages: number;
-  /** Records on this page; the last page is usually short. */
   shown: number;
-  /** Step in the page's arrival sequence (`.rise-in`): after the last row above it. */
   riseOrder: number;
 };
 
-/** Previous and Next, or a muted stand-in when there is nowhere to go. */
 function Step({ to, direction }: { to: number | null; direction: "previous" | "next" }) {
   const copy = RESULTS_COPY.audit.pagination;
   const previous = direction === "previous";
@@ -53,11 +50,6 @@ function Step({ to, direction }: { to: number | null; direction: "previous" | "n
   );
 }
 
-/**
- * "Showing 26–50 of 137" with numbered pages, Previous and Next. Plain links
- * rendered on the server, so it works without JavaScript and every page has
- * its own address. On a phone the numbers give way to "Page 2 of 6".
- */
 export function Pagination({ page, pageSize, total, totalPages, shown, riseOrder }: Props) {
   const copy = RESULTS_COPY.audit.pagination;
   const from = (page - 1) * pageSize + 1;

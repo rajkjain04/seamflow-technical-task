@@ -8,17 +8,10 @@ import { VerdictStamp } from "@/components/shared/verdict-stamp";
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-strong";
 const SMALL_STAMP = "h-7 gap-1.5 px-2 text-xs [&>svg]:size-3.5";
 
-/**
- * Inline style for `.rise-in` (globals.css): the element's step in the audit page's
- * arrival sequence, 45 ms apart. One sequence runs down the page so it reads as a
- * single arrival: stat tiles 0–2, table header 3, body rows 4 on (phone list items
- * 3 on, as only one of the two is shown), pagination after the last row.
- */
 export function rise(order: number) {
   return { "--rise-order": order } as React.CSSProperties;
 }
 
-/** The stored 96 px thumbnail, or a neutral box when the record is marked sensitive. */
 function Thumb({ thumb }: { thumb: string | null }) {
   const copy = RESULTS_COPY.audit;
   if (!thumb) {
@@ -44,10 +37,6 @@ function Thumb({ thumb }: { thumb: string | null }) {
   );
 }
 
-/**
- * Past classifications, newest first. A table from the `md` breakpoint up; a
- * list of stacked rows on a phone, so nothing scrolls sideways.
- */
 export function AuditTable({ items }: { items: ClassificationRecord[] }) {
   const { columns, open } = RESULTS_COPY.audit;
   const confidence = RESULTS_COPY.result.confidenceBand;

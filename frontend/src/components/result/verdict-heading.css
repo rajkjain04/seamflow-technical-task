@@ -1,36 +1,19 @@
-/*
- * The verdict lands like a rubber stamp (verdict-heading.tsx): it comes down a
- * little large, presses a touch too far and rests. Then the tick or the cross
- * is drawn, and for Hot Dog one outline of ink spreads from the edge and fades.
- * All of it sits inside the motion query, so with reduced motion, in print and
- * without JavaScript the stamp is simply there. Times are from the first paint.
- *
- * A plain stylesheet with prefixed names, for the reason given in hot-dog-art.css.
- */
 @layer components {
   @media screen and (prefers-reduced-motion: no-preference) {
     .stamp-press {
       animation: stamp-press 420ms 80ms both;
     }
-    /* No fill: the echo is invisible before it starts and after it ends. */
     .stamp-echo {
       animation: stamp-echo 620ms cubic-bezier(0.22, 1, 0.36, 1) 330ms;
     }
 
-    /*
-     * The icon is lucide's, drawn by its dash. Dash lengths are in the icon's
-     * own 24-unit grid and a little longer than each stroke (tick 22.6, cross
-     * 17.0), so the finished stroke is whole.
-     */
     .stamp-press [data-verdict] svg path {
       animation: stamp-stroke 360ms cubic-bezier(0.22, 1, 0.36, 1) 400ms backwards;
     }
-    /* The tick's path runs from its tip back to its start, so it is drawn from the far end, as a hand would. */
     .stamp-press [data-verdict="hot_dog"] svg path {
       stroke-dasharray: 24 100;
       --stamp-stroke-from: -24;
     }
-    /* The cross: top left to bottom right first, then the other stroke. */
     .stamp-press [data-verdict="not_hot_dog"] svg path {
       stroke-dasharray: 18 100;
       --stamp-stroke-from: 19;
@@ -42,7 +25,6 @@
   }
 }
 
-/* Comes down faster as it goes, then eases back from the press. */
 @keyframes stamp-press {
   from { opacity: 0; transform: scale(1.14); animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.4); }
   40% { opacity: 1; }
@@ -50,7 +32,6 @@
   to { transform: scale(1); }
 }
 
-/* Wider than tall, so the two scales differ to spread about the same distance on every side. */
 @keyframes stamp-echo {
   from { opacity: 0.9; transform: scale(1); }
   to { opacity: 0; transform: scale(1.05, 1.24); }

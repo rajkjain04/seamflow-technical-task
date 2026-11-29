@@ -3,7 +3,6 @@ import { LANDING } from "@/lib/copy.landing";
 import { FEATURES } from "@/lib/features";
 import { Container, PrimaryLink, TextLink, reveal } from "@/components/landing/primitives";
 
-/** Dark closing band: one line, one action. The footer follows on the same dark ground. */
 export function FinalCta() {
   const { finalCta, cta } = COPY.landing;
 
@@ -19,7 +18,6 @@ export function FinalCta() {
           </h2>
           <p className="mt-6 max-w-xl text-balance text-lg leading-relaxed text-muted-foreground">{finalCta.body}</p>
         </div>
-        {/* The links have their own transitions, so the row that holds them is what rises. */}
         <div {...reveal(1)} className="flex flex-wrap items-center gap-x-8 gap-y-2 lg:justify-end">
           <PrimaryLink href="/classify">{cta.primary}</PrimaryLink>
           {FEATURES.auditLog ? (

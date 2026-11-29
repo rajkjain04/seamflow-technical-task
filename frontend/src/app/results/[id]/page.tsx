@@ -18,7 +18,6 @@ import { ResultCard } from "@/components/shared/result-card";
 
 type Props = { params: Promise<{ id: string }> };
 
-// One backend call per request, shared by the page title and the page body.
 const loadRecord = cache(getClassification);
 
 const BUTTON =
@@ -55,7 +54,6 @@ export default async function ResultPage({ params }: Props) {
             <p className="mt-2 text-sm text-muted-foreground">{copy.unavailable.body}</p>
           </div>
           <div className="mt-8 flex flex-wrap items-center gap-4">
-            {/* A plain link, so the retry is a full request and not a cached client transition. */}
             <a href={`/results/${encodeURIComponent(id)}`} className={BUTTON}>
               <RotateCw aria-hidden="true" className="size-4" strokeWidth={2} />
               {copy.unavailable.action}
@@ -131,7 +129,6 @@ export default async function ResultPage({ params }: Props) {
         </Stage>
       </div>
 
-      {/* On a phone the next action stays within reach while the record is on screen. It arrives after the verdict has landed. */}
       <div
         data-anim="rise"
         style={seq(0, 700)}

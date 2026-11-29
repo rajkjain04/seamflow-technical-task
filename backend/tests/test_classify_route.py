@@ -153,7 +153,7 @@ def test_source_is_kept_when_known_and_defaults_to_upload(client: TestClient, fa
 
 def test_claiming_sample_is_not_enough(client: TestClient, fakes: SimpleNamespace) -> None:
     """The landing page shows `sample` records, so the mark is never taken from the client."""
-    res = post(client, data={"source": "sample"})  # an ordinary image that says it is a sample
+    res = post(client, data={"source": "sample"})
     assert res.status_code == 201
     assert fakes.inserted["source"] == "upload"
 
@@ -164,10 +164,8 @@ def test_sample_is_kept_for_the_exact_bytes_of_an_allowlisted_image(
     monkeypatch.setattr(samples, "SAMPLE_SHA256", frozenset({hashlib.sha256(JPEG).hexdigest()}))
     post(client, JPEG, data={"source": "sample"})
     assert fakes.inserted["source"] == "sample"
-    # The allowlist is on the bytes as received, so a re-encoded or altered copy does not count.
     post(client, JPEG + b"\x00", data={"source": "sample"})
     assert fakes.inserted["source"] == "upload"
-    # And it never upgrades a request that did not ask: an allowlisted image sent as an upload stays one.
     post(client, JPEG)
     assert fakes.inserted["source"] == "upload"
 
@@ -289,9 +287,9 @@ def test_a_missing_salt_fails_closed(fakes: SimpleNamespace, monkeypatch: pytest
 @pytest.mark.parametrize(
     "headers",
     [
-        {},  # curl and the scripts send no Origin
-        {"Origin": "http://testserver"},  # same host as the request
-        {"Origin": "http://localhost:3000"},  # the Next.js dev proxy
+        {},
+        {"Origin": "http://testserver"},
+        {"Origin": "http://localhost:3000"},
         {"Origin": "http://127.0.0.1:3000"},
         {"Origin": "https://hot-dog-audit.vercel.app", "X-Forwarded-Host": "hot-dog-audit.vercel.app"},
     ],

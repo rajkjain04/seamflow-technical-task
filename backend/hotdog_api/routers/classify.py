@@ -1,8 +1,4 @@
-"""POST /api/classify: upload an image, get a definitive verdict.
-
-The numbered comments are the ten steps of the request flow: origin, IP limit, form, sanitise, budget,
-store, model, policy, insert, respond.
-"""
+"""POST /api/classify: upload an image, get a definitive verdict."""
 
 import json
 import logging
@@ -29,15 +25,10 @@ _LOCAL_HOSTS = {"localhost", "127.0.0.1"}
 
 
 def _same_origin(request: Request) -> bool:
-    """Reject a browser request that another site started. Requests with no `Origin` header pass.
-
-    Behind the Vercel rewrite and the local dev proxy the `Host` the backend sees is not always the public
-    one, so the check accepts the forwarded host, the host, this deployment's own Vercel hostnames and
-    localhost.
-    """
+    """Reject a browser request that another site started. Requests with no `Origin` header pass."""
     origin = request.headers.get("origin")
     if not origin:
-        return True  # curl, smoke.sh, seed.sh and the eval send none
+        return True
     parts = urlsplit(origin)
     netloc, hostname = parts.netloc.lower(), (parts.hostname or "").lower()
     if hostname in _LOCAL_HOSTS:
@@ -76,11 +67,7 @@ def _fail(rid: str, code: ErrorCode, exc: Exception | None = None, detail: str |
 
 
 def _source(claimed: object, raw: bytes) -> str:
-    """Where the image came from. The form field is a claim, not a fact.
-
-    `sample` is kept only for the exact bytes of one of the six curated sample files, because the
-    landing page shows records marked `sample`. Anything else that claims it is stored as `upload`.
-    """
+    """Where the image came from. The form field is a claim, not a fact."""
     source = claimed if isinstance(claimed, str) and claimed in SOURCES else "upload"
     if source == "sample" and not samples.is_sample(raw):
         return "upload"
@@ -96,17 +83,15 @@ def _content_length(request: Request) -> int:
 
 @router.post("/classify", status_code=201)
 async def classify(request: Request) -> JSONResponse:
-    # `request.form()` is called by hand, not through an `UploadFile` parameter: FastAPI would decode the
-    # body before this function runs, and the rate limit has to come first.
     rid = uuid.uuid4().hex[:8]
-    if not _same_origin(request):  # 1
+    if not _same_origin(request):
         raise ApiError(ErrorCode.BAD_REQUEST)
     ip_key = rate_limit.client_key(request)
 
-    async with db.connect() as conn:  # one connection for both limiter calls, closed before the slow steps
-        await rate_limit.check_ip(conn, ip_key)  # 2
+    async with db.connect() as conn:
+        await rate_limit.check_ip(conn, ip_key)
 
-        if _content_length(request) > MAX_BYTES + 65_536:  # 3
+        if _content_length(request) > MAX_BYTES + 65_536:
             raise ApiError(ErrorCode.FILE_TOO_LARGE)
         form = await request.form(max_files=1, max_fields=4)
         upload = form.get("image")
@@ -115,26 +100,26 @@ async def classify(request: Request) -> JSONResponse:
         raw = await upload.read(MAX_BYTES + 1)
         source = _source(form.get("source"), raw)
 
-        img = await run_in_threadpool(sanitize_image, raw)  # 3-4: raises the upload error codes itself
+        img = await run_in_threadpool(sanitize_image, raw)
 
-        await rate_limit.reserve(conn, ip_key)  # 5
+        await rate_limit.reserve(conn, ip_key)
 
-    try:  # 6
+    try:
         image_key = await storage.put_image(img.sha256, img.data)
     except Exception as exc:
         raise _fail(rid, ErrorCode.STORAGE_FAILED, exc) from exc
 
-    result = await classify_image(img.data)  # 7: the same bytes that were stored
+    result = await classify_image(img.data)
     if result.kind != "ok":
         attempts = "; ".join(f"{a.model}:{a.error}" for a in result.attempts)
         raise _fail(rid, model_error_code(result), detail=attempts or None)
-    outcome = evaluate(result.output)  # 8: the verdict comes from the criteria, in code
+    outcome = evaluate(result.output)
     if not outcome.consistent:
         logger.warning(
             json.dumps({"at": "classify", "rid": rid, "note": "model verdict disagrees with criteria"})
         )
 
-    record_id = uuid.uuid4()  # 9
+    record_id = uuid.uuid4()
     image = records.StoredImage(
         sha256=img.sha256,
         key=image_key,
@@ -163,6 +148,6 @@ async def classify(request: Request) -> JSONResponse:
             }
         )
     )
-    result_url = f"/results/{record_id}"  # 10
+    result_url = f"/results/{record_id}"
     body = {"id": str(record_id), "verdict": outcome.verdict, "result_url": result_url}
     return JSONResponse(body, status_code=201, headers={"Location": result_url})

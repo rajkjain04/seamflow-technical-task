@@ -8,7 +8,6 @@ import { Row, State, type Tone } from "@/components/status/status-parts";
 
 export const metadata: Metadata = { title: COPY.status.title };
 
-/** Results ease in over the loading state instead of snapping into place. */
 const REVEAL = "animate-in fade-in slide-in-from-bottom-1 duration-500 ease-out fill-mode-both";
 
 function databaseState(db: string): { tone: Tone; label: string } {

@@ -18,7 +18,6 @@ const PAGE_SIZE = 10;
 const BUTTON =
   "inline-flex h-10 items-center gap-2 bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-strong";
 
-/** `?page=`: absent means 1; a whole number from 1 to the backend's maximum is used; anything else is `null`. */
 function readPage(value: string | string[] | undefined): number | null {
   const raw = Array.isArray(value) ? value[0] : value;
   if (raw === undefined) return 1;
@@ -34,7 +33,6 @@ export default async function AuditPage({ searchParams }: Props) {
 
   const [list, stats] = await Promise.all([listClassifications({ page, pageSize: PAGE_SIZE }), getStats()]);
 
-  // Past the last page (an old link, or a hand-typed number): go to the last page that exists.
   if (list.kind === "ok" && page > Math.max(list.page.total_pages, 1)) redirect(auditPageHref(list.page.total_pages));
 
   const copy = RESULTS_COPY.audit;
@@ -46,7 +44,6 @@ export default async function AuditPage({ searchParams }: Props) {
       </div>
 
       <div className="mt-10">
-        {/* Whatever fills this slot arrives straight after the three stat tiles (0–2). */}
         {list.kind === "unavailable" ? (
           <div className="rise-in" style={rise(3)}>
             <div role="alert" className="border border-destructive px-4 py-4">
@@ -56,7 +53,6 @@ export default async function AuditPage({ searchParams }: Props) {
               </p>
               <p className="mt-2 text-sm text-muted-foreground">{copy.unavailable.body}</p>
             </div>
-            {/* A plain link, so the retry is a full request and not a cached client transition. */}
             <a href={auditPageHref(page)} className={`${BUTTON} mt-6`}>
               <RotateCw aria-hidden="true" className="size-4" strokeWidth={2} />
               {copy.unavailable.action}

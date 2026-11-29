@@ -13,8 +13,8 @@ from hotdog_api.schema import Classification
 from hotdog_api.settings import get_settings
 from hotdog_api.standard import SYSTEM_PROMPT, USER_PROMPT
 
-MAX_TOKENS = 8000  # a ceiling, not a target: thinking tokens count toward it
-PRIMARY_TIMEOUT_S = 25.0  # the Python SDK takes seconds
+MAX_TOKENS = 8000
+PRIMARY_TIMEOUT_S = 25.0
 FALLBACK_TIMEOUT_S = 20.0
 
 _client: anthropic.AsyncAnthropic | None = None
@@ -42,7 +42,7 @@ class Attempt:
 @dataclass(frozen=True)
 class ClassifyOk:
     output: Classification
-    model: str  # the model that served, not the one requested
+    model: str
     input_tokens: int
     output_tokens: int
     latency_ms: int
@@ -83,7 +83,7 @@ async def _call(model: str, jpeg: bytes, timeout_s: float) -> anthropic.types.Pa
         system=SYSTEM_PROMPT,
         messages=[{"role": "user", "content": content}],
         output_config={"effort": get_settings().classifier_effort},
-        output_format=Classification,  # the SDK sends the schema and validates the reply into it
+        output_format=Classification,
     )
 
 
@@ -103,9 +103,8 @@ async def classify_image(jpeg: bytes) -> ClassifyResult:
         except (anthropic.APIError, ValidationError) as exc:
             attempts.append(Attempt(model, False, _ms(t0), _error_label(exc)))
             if not _retryable(exc):
-                break  # 400, 401, 402, 403: a second model will not help
+                break
             continue
-        # HTTP 200 is not success: refusal and max_tokens arrive as stop reasons.
         if msg.stop_reason == "refusal":
             attempts.append(Attempt(model, False, _ms(t0), "refusal"))
             return ClassifyRefused(attempts)
@@ -133,7 +132,6 @@ def model_error_code(result: ClassifyRefused | ClassifyFailed) -> ErrorCode:
 
 
 def _error_label(exc: Exception) -> str:
-    # Most specific first: APITimeoutError is an APIConnectionError; RateLimitError is an APIStatusError.
     if isinstance(exc, anthropic.APITimeoutError):
         return "timeout"
     if isinstance(exc, anthropic.APIConnectionError):
@@ -145,7 +143,6 @@ def _error_label(exc: Exception) -> str:
     return f"unusable_output:{type(exc).__name__}"
 
 
-# Connection errors include timeouts; InternalServerError is any 5xx; ValidationError is unusable output.
 _RETRYABLE = (
     anthropic.APIConnectionError,
     anthropic.RateLimitError,

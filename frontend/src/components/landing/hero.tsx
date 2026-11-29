@@ -5,7 +5,6 @@ import { Container, Eyebrow, PrimaryLink, TextLink, reveal } from "@/components/
 import { ScanDemo } from "@/components/landing/scan-demo";
 import { TypedHeadline, typeOut } from "@/components/landing/typed-headline";
 
-/** Dark, full-height band: the claim, the two actions, the product, then four facts. */
 export function Hero() {
   const { landing } = COPY;
   const typing = typeOut(LANDING.hero.h1Lines);
@@ -23,7 +22,6 @@ export function Hero() {
             typing={typing}
             className="mt-6 max-w-3xl text-balance text-4xl font-medium leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl"
           />
-          {/* Holds its space from the start and fades in once the headline has been typed. */}
           <p
             style={{ animationDelay: `${typing.doneAt}ms` }}
             className="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground animate-in fade-in slide-in-from-bottom-1 duration-500 ease-out fill-mode-both motion-reduce:animate-none"
@@ -39,7 +37,6 @@ export function Hero() {
           </p>
         </div>
 
-        {/* Below the fold on a phone, so it rises in there; on screen at load on a desktop, so never hidden. */}
         <div {...reveal()}>
           <ScanDemo />
         </div>

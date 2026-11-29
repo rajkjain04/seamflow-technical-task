@@ -1,6 +1,5 @@
 import { CLASSIFY_COPY } from "@/lib/copy.classify";
 
-/** Server-rendered side panel: what the service does with an upload. */
 export function WhatHappens() {
   const { panel } = CLASSIFY_COPY;
 

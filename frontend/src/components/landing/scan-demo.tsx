@@ -15,32 +15,23 @@ import { VerdictStamp } from "@/components/shared/verdict-stamp";
 
 const CRITERIA: readonly CriterionKey[] = ["real_food", "sausage", "split_bun", "assembled"];
 
-/**
- * One run is eight steps: 0 image only, 1 scanning, 2 verdict and time, 3-6 one
- * criterion each, 7 finished and held. The value is how long the step lasts.
- */
 const STEP_MS = [700, 1700, 800, 380, 380, 380, 380, 3600] as const;
 const LAST_STEP = STEP_MS.length - 1;
-/** How often to look again when the next image is still loading at the end of a hold. */
 const RETRY_MS = 400;
 
 type Scenario = {
   image: string;
   verdict: Verdict;
   subject: string;
-  /** Already formatted, such as "4.0 s". */
   time: string;
-  /** Whether each criterion is met. The evidence behind it is on the result page, not in this panel. */
   criteria: Record<CriterionKey, boolean>;
 };
-/** A set of results to loop through: the built-in examples, or real records from the API. */
 type Deck = { kind: "example" | "live"; scenarios: readonly Scenario[] };
 type ImageStates = Record<string, "loaded" | "failed">;
 type View = { deck: Deck; index: number; step: number; waiting: boolean };
 
 const EXAMPLES: Deck = { kind: "example", scenarios: LANDING.demo.examples };
 
-/** Hot Dog, Not Hot Dog, Hot Dog… starting with Hot Dog. Any surplus of one kind follows at the end. */
 function alternate<T extends { verdict: Verdict }>(items: readonly T[]): T[] {
   const hot = items.filter((item) => item.verdict === "hot_dog");
   const not = items.filter((item) => item.verdict === "not_hot_dog");
@@ -65,19 +56,12 @@ const toScenario = (record: ShowcaseRecord): Scenario => ({
   },
 });
 
-/** The first real result whose image has not failed, and whether that image is ready to show. */
 function firstLive(live: Deck | null, images: ImageStates): { index: number; ready: boolean } | null {
   if (!live) return null;
   const index = live.scenarios.findIndex((s) => images[s.image] !== "failed");
   return index === -1 ? null : { index, ready: images[live.scenarios[index].image] === "loaded" };
 }
 
-/**
- * Where the loop goes once the current result has been held: a result whose
- * image is already loaded, or "wait". Real results take over from the examples
- * here and nowhere else, so the change never lands mid-animation. A result
- * whose image failed is skipped.
- */
 function nextTarget(view: View, live: Deck | null, images: ImageStates): { deck: Deck; index: number } | "wait" {
   if (view.deck.kind === "example" && live) {
     const entry = firstLive(live, images);
@@ -93,7 +77,6 @@ function nextTarget(view: View, live: Deck | null, images: ImageStates): { deck:
   return { deck: view.deck, index: view.index };
 }
 
-/** Images to fetch now: the next result in this deck, and the first real result while examples are showing. */
 function imagesWanted(view: View, live: Deck | null, images: ImageStates): string[] {
   const urls: string[] = [];
   const { scenarios } = view.deck;
@@ -117,11 +100,6 @@ const subscribeToMotionSetting = (onChange: () => void) => {
   return () => query.removeEventListener("change", onChange);
 };
 
-/**
- * The visitor's reduced-motion setting: `null` on the server and while the
- * page hydrates, then the real value. Reading it this way keeps the first
- * client render identical to the server's, whatever the setting is.
- */
 function usePrefersReducedMotion(): boolean | null {
   return useSyncExternalStore(
     subscribeToMotionSetting,
@@ -133,39 +111,20 @@ function usePrefersReducedMotion(): boolean | null {
 const reveal = (shown: boolean) =>
   cn("transition-[opacity,transform] duration-500 ease-out", shown ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0");
 
-/**
- * The hero's product image: a classification played out step by step, built
- * from the app's real pieces.
- *
- * - Results alternate Hot Dog and Not Hot Dog, starting with Hot Dog.
- * - It opens on built-in examples, labelled as an illustration. After mount it
- *   asks the API for real stored results; when at least two arrive it replays
- *   those instead, relabelled as real. Any failure leaves the examples in place.
- * - Server render and reduced motion both show a finished result, so nothing is
- *   hidden without JavaScript or for people who turn motion off.
- * - A result is only shown once its image has loaded, one image ahead of the
- *   loop, so the frame is never empty and nothing is fetched that is not shown.
- * - Every element keeps its space while hidden and a long subject is cut to
- *   one line, so the panel never changes height.
- * - The loop stops off-screen and can be paused (WCAG 2.2.2).
- */
 export function ScanDemo() {
   const { demo } = LANDING;
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { amount: 0.4 });
-  // null until the browser's setting is known; nothing moves, and no pause button shows, until it is known to be off.
   const reduced = usePrefersReducedMotion();
   const motionOk = reduced === false;
   const [paused, setPaused] = useState(false);
   const [live, setLive] = useState<Deck | null>(null);
-  // The first example is in the server-rendered markup, so it counts as loaded from the start.
   const [images, setImages] = useState<ImageStates>({ [EXAMPLES.scenarios[0].image]: "loaded" });
   const [view, setView] = useState<View>({ deck: EXAMPLES, index: 0, step: LAST_STEP, waiting: false });
   const requested = useRef(new Set<string>());
 
   const playing = inView && !paused && motionOk;
 
-  // Real stored results, fetched once in the browser so the page itself stays static.
   useEffect(() => {
     const controller = new AbortController();
     void fetchShowcase(controller.signal).then((records) => {
@@ -174,7 +133,6 @@ export function ScanDemo() {
     return () => controller.abort();
   }, []);
 
-  // Load one image ahead of the loop.
   useEffect(() => {
     for (const url of imagesWanted(view, live, images)) {
       if (requested.current.has(url)) continue;
@@ -186,7 +144,6 @@ export function ScanDemo() {
     }
   }, [view, live, images]);
 
-  // The timer reads the target when it fires, so an image that loads during a hold is not missed.
   const target = nextTarget(view, live, images);
   const targetRef = useRef(target);
   useEffect(() => {
@@ -209,7 +166,6 @@ export function ScanDemo() {
     return () => clearTimeout(timer);
   }, [playing, view]);
 
-  // Reduced motion pins one finished result: the first real one once it is ready, the first example until then.
   const liveEntry = firstLive(live, images);
   const pinned = live && liveEntry?.ready ? { deck: live, index: liveEntry.index } : { deck: EXAMPLES, index: 0 };
   const deck = reduced ? pinned.deck : view.deck;
@@ -226,7 +182,6 @@ export function ScanDemo() {
       .filter((s) => images[s.image] !== "failed")
       .map((s) => `${s.subject}: ${COPY.verdict[s.verdict]}, ${metCount(s)} ${demo.summaryMet}.`),
   ].join(" ");
-  // Every loaded image stays mounted and stacked, so the one shown next is already decoded.
   const stack = [...EXAMPLES.scenarios, ...(live?.scenarios ?? [])].filter((s) => images[s.image] === "loaded");
   const [timeValue, timeUnit] = scenario.time.split(" ");
 
@@ -234,10 +189,8 @@ export function ScanDemo() {
     <figure
       ref={ref}
       aria-label={labels.ariaLabel}
-      // min-w-0: a long subject is cut short, never allowed to widen the panel or the page.
       className="min-w-0 border border-border bg-card text-card-foreground"
     >
-      {/* Fixed height: the pause button is added after hydration and must not move anything. */}
       <div className="flex h-12 items-center justify-between gap-4 border-b border-border px-5 lg:h-10">
         <p className="flex items-center gap-3 text-xs uppercase tracking-wider text-muted-foreground">
           {labels.label}
@@ -256,19 +209,9 @@ export function ScanDemo() {
         )}
       </div>
 
-      {/* The same results as plain text, for screen readers; the moving version below is hidden from them. */}
       <p className="sr-only">{summary}</p>
 
       <div aria-hidden="true">
-        {/*
-          The whole photo, never a crop, centred on black with a 12px margin. Inside the
-          margin the frame is 3:2, the shape of most photos; the width is spelt out
-          because an auto width would shrink along with a capped height.
-          On a desktop the screen caps the height, so the hero still fits a laptop's
-          first screen. 41.25rem is everything else on that screen: the site header,
-          the hero's padding and facts, and the rest of this card (42.75rem below xl,
-          where the facts wrap to a third line). Change those and this changes too.
-        */}
         <div className="relative box-content aspect-3/2 max-h-85 w-[calc(100%-1.5rem)] overflow-hidden border-b border-border bg-black p-3 lg:max-h-[calc(100svh-42.75rem)] lg:min-h-43.5 xl:max-h-[calc(100svh-41.25rem)]">
           <div className="absolute inset-3">
             {stack.map((s) => (
@@ -284,14 +227,12 @@ export function ScanDemo() {
               />
             ))}
           </div>
-          {/* Scan line: travels the height of the frame once, only while assessing. */}
           <div
             className={cn(
               "absolute inset-x-0 h-12 -translate-y-full border-b-2 border-brand bg-linear-to-b from-transparent to-brand/25",
               scanning ? "top-full opacity-100 transition-[top] duration-[1700ms] ease-in-out" : "top-0 opacity-0",
             )}
           />
-          {/* A tab on the frame's corner, not a chip on the photo: the photo's edge can fall anywhere beneath it. */}
           <p className="absolute left-0 top-0 border-b border-r border-border bg-card py-1 pl-5 pr-3 font-mono text-[11px] uppercase tracking-wider text-foreground">
             {status}
           </p>
@@ -317,8 +258,6 @@ export function ScanDemo() {
             const done = step >= 3 + i;
             const Icon = met ? Check : X;
             return (
-              // The checklist is always on screen; each row fills in when its criterion is assessed.
-              // Label and result only: the evidence sentence would not fit on one line here.
               <li
                 key={key}
                 className="grid grid-cols-[1rem_minmax(0,1fr)_auto] items-center gap-x-3 border-b border-border px-5 py-3 last:border-b-0"

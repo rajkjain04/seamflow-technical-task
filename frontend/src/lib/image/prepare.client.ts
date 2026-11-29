@@ -1,8 +1,3 @@
-/**
- * Browser-only image preparation. The upload is downscaled and re-encoded as
- * JPEG before it leaves the browser, which keeps the request far below the
- * 4.5 MB body limit of a Vercel function and drops EXIF data such as GPS.
- */
 
 export type PrepareFailure = "UNREADABLE" | "ENCODE";
 
@@ -17,7 +12,6 @@ export class PrepareError extends Error {
 
 export type PreparedImage = { blob: Blob; width: number; height: number };
 
-/** Longest edge the backend's model input needs; anything larger is wasted upload. */
 export const MAX_EDGE = 1568;
 const JPEG_QUALITY = 0.85;
 
@@ -31,7 +25,6 @@ export async function prepareImage(input: Blob, maxEdge = MAX_EDGE, quality = JP
     const scale = Math.min(1, maxEdge / Math.max(img.naturalWidth, img.naturalHeight));
     const width = Math.max(1, Math.round(img.naturalWidth * scale));
     const height = Math.max(1, Math.round(img.naturalHeight * scale));
-    // The canvas is created at the output size, never at the source size (iOS Safari memory).
     const canvas = Object.assign(document.createElement("canvas"), { width, height });
     const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) throw new PrepareError("ENCODE");
@@ -47,7 +40,6 @@ export async function prepareImage(input: Blob, maxEdge = MAX_EDGE, quality = JP
   }
 }
 
-/** Pixel size of an image that is sent unchanged (the sample tiles). Null when it cannot be decoded. */
 export async function measureImage(input: Blob): Promise<{ width: number; height: number } | null> {
   const img = await decode(input).catch(() => null);
   if (!img) return null;

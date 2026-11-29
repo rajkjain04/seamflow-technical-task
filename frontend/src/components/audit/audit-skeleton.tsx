@@ -2,16 +2,6 @@ import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import { RESULTS_COPY } from "@/lib/copy.results";
 
-/*
- * Placeholders for the audit log while it loads (app/audit/loading.tsx). Each one
- * copies its real component box for box (StatTiles, AuditTable, Pagination), so
- * nothing moves when the records arrive. Static copy (tile labels, column headings)
- * stays as real text; only the data is stood in.
- *
- * The shimmer wave runs down the page: tiles 0–2, rows 3 on, pagination last.
- */
-
-/** Ten rows, a full page (PAGE_SIZE in page.tsx). Widths vary like real records, but fixed, so every render is the same. */
 const ROWS = [
   { verdict: "w-24", subject: "w-40" },
   { verdict: "w-32", subject: "w-32" },
@@ -28,14 +18,12 @@ const ROWS = [
 const FIRST_ROW = 3; // after the three stat tiles
 const PAGINATION = FIRST_ROW + ROWS.length;
 
-/** A placeholder block. `order` is its step in the shimmer wave (`.skeleton-wave` in globals.css). */
 function Shimmer({ order, className }: { order: number; className: string }) {
   return (
     <div aria-hidden="true" className={cn("skeleton-wave", className)} style={{ "--wave-order": order } as CSSProperties} />
   );
 }
 
-/** A bar inside a box the height of the real text line (`h-5` for text-sm, `h-4` for text-xs), so the height matches. */
 function Line({ box, order, className }: { box: string; order: number; className: string }) {
   return (
     <div className={cn("flex items-center", box)}>
@@ -44,7 +32,6 @@ function Line({ box, order, className }: { box: string; order: number; className
   );
 }
 
-/** The three stat tiles: real labels, a block where each figure goes, sized to its usual width. */
 export function StatTilesSkeleton() {
   const { tiles } = RESULTS_COPY.audit;
   const items = [
@@ -54,7 +41,6 @@ export function StatTilesSkeleton() {
   ];
 
   return (
-    // The status line in loading.tsx speaks for the whole skeleton, so labels without figures stay out of the way.
     <dl aria-hidden="true" className="grid grid-cols-1 border-l border-t border-border sm:grid-cols-3">
       {items.map(({ label, width }, index) => (
         <div key={label} className="border-b border-r border-border px-4 py-5">
@@ -68,17 +54,11 @@ export function StatTilesSkeleton() {
   );
 }
 
-/**
- * The records: a table from `md` up, stacked rows on a phone, with the same
- * borders, padding and cell sizes as AuditTable. A thin brand segment runs along
- * the top border to show the page is working.
- */
 export function AuditTableSkeleton() {
   const { columns } = RESULTS_COPY.audit;
 
   return (
     <div aria-hidden="true" className="relative">
-      {/* Over the top border, so it takes no space. Under reduced motion it would be a stuck bar, so it goes. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-0.5 overflow-hidden motion-reduce:hidden">
         <div className="h-full w-1/3 animate-indeterminate bg-brand" />
       </div>
@@ -147,11 +127,6 @@ export function AuditTableSkeleton() {
   );
 }
 
-/**
- * "Showing…" on the left; Previous, seven page slots and Next on the right, as
- * Pagination draws them once there are more than seven pages. On a phone the
- * slots give way to the "Page x of y" line, as they do in the real control.
- */
 export function PaginationSkeleton() {
   return (
     <div aria-hidden="true" className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

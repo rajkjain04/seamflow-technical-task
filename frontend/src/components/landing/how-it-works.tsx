@@ -3,7 +3,6 @@ import { LANDING } from "@/lib/copy.landing";
 import { FEATURES } from "@/lib/features";
 import { Container, SectionHeading, reveal } from "@/components/landing/primitives";
 
-/** White band: the four steps in a hairline grid, each with one line of specifics. */
 export function HowItWorks() {
   const { howItWorks } = COPY.landing;
 

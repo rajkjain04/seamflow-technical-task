@@ -14,7 +14,7 @@ logger = logging.getLogger("hotdog.images")
 
 @router.get("/images/{sha256}")
 async def image(sha256: Annotated[str, Path(pattern=r"^[a-f0-9]{64}$")]) -> Response:
-    key = await records.viewable_image_key(sha256)  # None when unknown, or when a record marks it sensitive
+    key = await records.viewable_image_key(sha256)
     if key is None:
         raise ApiError(ErrorCode.NOT_FOUND)
     try:
@@ -27,6 +27,5 @@ async def image(sha256: Annotated[str, Path(pattern=r"^[a-f0-9]{64}$")]) -> Resp
     return Response(
         data,
         media_type="image/jpeg",
-        # Five minutes only, so an image that is later withheld stops being served.
         headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=300"},
     )

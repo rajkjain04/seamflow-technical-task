@@ -1,8 +1,4 @@
-"""Hot Dog API entrypoint. Vercel serves `main:app`; locally: `uv run uvicorn main:app --port 8000`.
-
-The Vercel rewrite `/api/(.*)` passes the original path through, so every route carries the `/api` prefix.
-Nothing here connects to anything or reads the environment at import time.
-"""
+"""Hot Dog API entrypoint. Vercel serves `main:app`; locally: `uv run uvicorn main:app --port 8000`."""
 
 import logging
 
@@ -11,7 +7,6 @@ from fastapi import FastAPI
 from hotdog_api.errors import register_error_handlers
 from hotdog_api.routers import classifications, classify, health, images
 
-# The app's own log lines (one JSON line per classify outcome) at INFO; libraries stay at their defaults.
 logging.getLogger("hotdog").setLevel(logging.INFO)
 if not logging.getLogger().handlers:
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s %(message)s")

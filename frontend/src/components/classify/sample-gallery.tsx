@@ -7,19 +7,8 @@ import { CLASSIFY_COPY } from "@/lib/copy.classify";
 import { SAMPLE_SLUGS, sampleThumbUrl, type SampleSlug } from "@/components/classify/samples";
 import { LoadingImage } from "@/components/shared/loading-image";
 
-/** How much of a tile must be on screen before it is revealed. */
 const REVEAL_AMOUNT = 0.25;
 
-/**
- * Six one-click samples. Each click is a live classification and stores a real result.
- *
- * The tiles rise and fade in as they scroll into view, left to right, using the
- * site's `[data-reveal]` motion (globals.css). A tile is revealed once and stays.
- * - Each tile is watched on its own, so on a phone each row animates as it arrives.
- * - The stagger follows the tile's column, whatever the breakpoint.
- * - Reduced motion and print show every tile at once (the CSS does not apply).
- * - If the script never runs, the CSS shows the tiles after a short wait (`data-armed`).
- */
 export function SampleGallery({
   disabled,
   onPick,
@@ -32,7 +21,6 @@ export function SampleGallery({
   const { samples } = COPY.classify;
   const listRef = useRef<HTMLUListElement>(null);
   const [armed, setArmed] = useState(false);
-  /** Revealed tiles, each with the column it was in when it appeared. */
   const [revealed, setRevealed] = useState<Partial<Record<SampleSlug, number>>>({});
 
   useEffect(() => {
@@ -89,7 +77,6 @@ export function SampleGallery({
                 className="group flex w-full flex-col text-left transition-colors hover:bg-accent focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <span className="relative block aspect-[4/3] w-full overflow-hidden bg-muted">
-                  {/* Static 480 px thumbnails from /public. Six small files, so they load eagerly. */}
                   <LoadingImage
                     src={sampleThumbUrl(slug)}
                     alt={item.alt}

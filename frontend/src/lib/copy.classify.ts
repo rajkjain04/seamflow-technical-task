@@ -1,8 +1,3 @@
-/**
- * Copy for the classify page that is not in `copy.ts`. British English, same
- * tone: precise, calm, no exclamation marks. API error messages stay in
- * `COPY.errors`, keyed by the backend's error code.
- */
 export const CLASSIFY_COPY = {
   dropzone: {
     prompt: "Drag an image anywhere on this page",
@@ -61,18 +56,15 @@ export const CLASSIFY_COPY = {
   },
 } as const;
 
-/** "Try again in 42 s" */
 export function retryInLabel(seconds: number): string {
   return `${CLASSIFY_COPY.problem.retry} in ${seconds} s`;
 }
 
-/** "1568 × 1045 px · 212 KB" */
 export function imageFacts(width: number, height: number, bytes: number): string {
   const size = bytes >= 1_000_000 ? `${(bytes / 1_000_000).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1000))} KB`;
   return `${width} × ${height} px · ${size}`;
 }
 
-/** Seconds as m:ss, for the elapsed timer. */
 export function clock(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;

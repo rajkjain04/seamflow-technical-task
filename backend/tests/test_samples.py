@@ -42,7 +42,7 @@ def test_there_is_no_sample_file_missing_from_the_allowlist() -> None:
 def test_only_the_exact_bytes_count() -> None:
     raw = (SAMPLES_DIR / "shoe.jpg").read_bytes()
     assert samples.is_sample(raw)
-    assert not samples.is_sample(raw + b"\x00")  # one byte more is a different image
+    assert not samples.is_sample(raw + b"\x00")
     assert not samples.is_sample(raw[:-1])
 
 

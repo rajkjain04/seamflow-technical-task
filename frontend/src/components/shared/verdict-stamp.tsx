@@ -2,10 +2,6 @@ import { Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { COPY, type Verdict } from "@/lib/copy";
 
-/**
- * The two results, and the only two. Icon plus words, never colour alone.
- * Not Hot Dog is a result, not a failure, so it is never red.
- */
 export function VerdictStamp({
   verdict,
   size = "md",

@@ -1,8 +1,4 @@
-"""Fixed-window counters in Postgres (`rate_limits`). Both calls raise `ApiError` when over a limit.
-
-`check_ip` only reads, so a rejected or malformed upload never uses up a visitor's allowance. `reserve` counts
-an accepted upload against both IP windows and the global daily budget in one round trip.
-"""
+"""Fixed-window counters in Postgres (`rate_limits`). Both calls raise `ApiError` when over a limit."""
 
 import hashlib
 import hmac
@@ -24,9 +20,9 @@ def client_key(request: Request) -> str:
     """The caller's IP as a keyed hash. The raw address is never stored or logged."""
     salt = get_settings().ip_hash_salt
     if salt is None:
-        raise RuntimeError("IP_HASH_SALT is not set")  # fail closed: no limiter, no classification
+        raise RuntimeError("IP_HASH_SALT is not set")
     forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
-    ip = request.headers.get("x-real-ip") or forwarded or "local"  # Vercel sets both headers itself
+    ip = request.headers.get("x-real-ip") or forwarded or "local"
     return hmac.new(salt.get_secret_value().encode(), ip.encode(), hashlib.sha256).hexdigest()[:16]
 
 

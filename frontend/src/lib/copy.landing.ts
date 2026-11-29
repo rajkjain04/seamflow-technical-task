@@ -1,20 +1,9 @@
-/**
- * Landing-page copy added with the full landing page. The hero, "How it works"
- * and final call to action keep their strings in `copy.ts`; everything new is
- * here. British English. Only claims that are true of the build.
- */
 export const LANDING = {
   hero: {
-    /** The same words as COPY.landing.h1, split where the line should break. */
     h1Lines: ["Is it a hot dog?", "A definitive answer, with the evidence."],
     secondary: "See how it works",
   },
 
-  /**
-   * The hero's animated demo. It opens on the built-in examples below, labelled
-   * as an illustration, and switches to real stored results when the API returns
-   * them, relabelled as a replay. Both sets of labels live here.
-   */
   demo: {
     example: {
       label: "Example result",
@@ -35,9 +24,7 @@ export const LANDING = {
     play: "Play the demo",
     status: { received: "Image received", assessing: "Assessing", complete: "Complete", pending: "Pending" },
     timeLabel: "Time to verdict",
-    /** Follows a count in the screen-reader summary: "3 of 4 criteria met". */
     summaryMet: "of 4 criteria met",
-    /** Six built-in examples, alternating Hot Dog and Not Hot Dog, starting with Hot Dog. */
     examples: [
       {
         image: "/samples/thumbs/hotdog-classic.jpg",
@@ -134,9 +121,7 @@ export const LANDING = {
   ],
 
   howItWorks: {
-    /** Step 01 until the sample tiles are live (FEATURES.samples). */
     uploadWithoutSamples: "Drop an image or browse for one.",
-    /** One line of specifics under each step, in order. */
     details: [
       "JPEG, PNG or WebP, up to 4 MB",
       "4 criteria, each met or not met",

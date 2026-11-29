@@ -6,11 +6,6 @@ import { CriteriaTable } from "@/components/result/criteria-table";
 import { CriteriaTally } from "@/components/result/criteria-tally";
 import { Stage } from "@/components/result/stage";
 
-/**
- * The assessment against the Hot Dog Standard: the heading, the tally and the
- * four criteria with their evidence. One stage, so on a phone, where it starts
- * below the fold, the whole sequence waits to be scrolled to.
- */
 export function Assessment({ criteria }: { criteria: ClassificationRecord["criteria"] }) {
   const copy = RESULTS_COPY.result;
 

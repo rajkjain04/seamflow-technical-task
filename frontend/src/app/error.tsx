@@ -4,7 +4,6 @@ import { useEffect } from "react";
 import { COPY } from "@/lib/copy";
 
 export default function AppError({ error, retry }: { error: unknown; retry: () => void }) {
-  // Errors from Server Components arrive with a digest that matches the server log line.
   const digest =
     error instanceof Error && "digest" in error && typeof error.digest === "string" ? error.digest : null;
 

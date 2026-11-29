@@ -5,14 +5,10 @@ import { RESULTS_COPY } from "@/lib/copy.results";
 import type { ClassificationRecord } from "@/lib/api/backend";
 import { ASSESSED, CRITERIA_ORDER, at } from "@/components/result/criteria-sequence";
 
-/** Close to an even pace, so the line keeps step with the rows, with a soft landing. */
 const LINE_EASE = "cubic-bezier(0.4, 0.2, 0.2, 1)";
-/** The default easing is nearly done by a third of the way. A stroke has to be seen being drawn. */
 const STROKE_EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
 
-/** A tick or a cross in the weight of the icons elsewhere, as bare strokes so each one can be drawn. */
 function Mark({ met, drawnAt }: { met: boolean; drawnAt: number }) {
-  // The tick is one stroke, drawn the way it is written: short arm, then long. The cross is two.
   const strokes = met ? ["M4 12l5 5L20 6"] : ["M6 6l12 12", "M18 6L6 18"];
   return (
     <svg
@@ -38,7 +34,6 @@ function Mark({ met, drawnAt }: { met: boolean; drawnAt: number }) {
   );
 }
 
-/** Icon plus words, never colour alone. A criterion that is not met is a finding, not an error: no red. */
 function Outcome({ met, landsAt }: { met: boolean; landsAt: number }) {
   return (
     <span
@@ -55,17 +50,6 @@ function Outcome({ met, landsAt }: { met: boolean; landsAt: number }) {
   );
 }
 
-/**
- * The four criteria of the Hot Dog Standard with the model's evidence for each.
- * Three columns on wide screens; on a phone each row stacks, with the evidence
- * under the criterion and its outcome. For Not Hot Dog the failed rows are
- * filled, so they carry the weight.
- *
- * The table is assessed as it arrives (criteria-sequence.ts): the rows come in
- * one at a time, each gets its outcome and then its evidence, and a line along
- * the top edge runs for as long as that takes. Every cell holds its space from
- * the first paint, so nothing moves but the things arriving.
- */
 export function CriteriaTable({ criteria }: { criteria: ClassificationRecord["criteria"] }) {
   const { columns } = RESULTS_COPY.result;
 
@@ -100,7 +84,6 @@ export function CriteriaTable({ criteria }: { criteria: ClassificationRecord["cr
       {CRITERIA_ORDER.map((key, i) => {
         const item = criteria[key];
         return (
-          // The hover follows a row across its three columns.
           <div
             key={key}
             role="row"

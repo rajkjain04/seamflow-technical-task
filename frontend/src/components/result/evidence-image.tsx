@@ -5,10 +5,6 @@ import { RESULT_STAGE, seq } from "@/lib/motion";
 import { EvidencePhoto } from "@/components/result/evidence-photo";
 import { Stage } from "@/components/result/stage";
 
-/**
- * The classified image in a fixed 4:3 box, so the layout never jumps. A record
- * marked sensitive arrives with no image at all and gets a neutral box instead.
- */
 export function EvidenceImage({ image, alt }: { image: ClassificationRecord["image"]; alt: string }) {
   const { withheld, imageLoading: loading, imageUnavailable: unavailable } = RESULTS_COPY.result;
 

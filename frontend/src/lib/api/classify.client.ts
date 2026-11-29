@@ -1,12 +1,6 @@
 import { z } from "zod";
 import { isErrorCode, type ErrorCode, type Verdict } from "@/lib/copy";
 
-/**
- * Browser call to `POST /api/classify`. Same origin: on Vercel the request is
- * routed to the Python backend, in development Next.js proxies it there.
- * Never throws; every outcome is a value the page can render.
- */
-
 export type ClassifySource = "upload" | "sample";
 
 export type ClassifyOutcome =
@@ -30,7 +24,6 @@ const ErrorSchema = z.object({
   }),
 });
 
-/** Used when the envelope carries no `retryable` flag. */
 const RETRYABLE_BY_DEFAULT: ReadonlySet<ErrorCode> = new Set([
   "RATE_LIMITED",
   "MODEL_TIMEOUT",
@@ -68,7 +61,6 @@ export async function classifyImage(
     body = await res.json();
   } catch {
     if (signal.aborted) return { ok: false, kind: "aborted" };
-    // Vercel rejects a body over 4.5 MB before the backend runs, and that answer is not JSON.
     if (res.status === 413) return apiError("FILE_TOO_LARGE", false, res);
     return { ok: false, kind: "bad_response", status: res.status };
   }
@@ -77,7 +69,6 @@ export async function classifyImage(
     const parsed = SuccessSchema.safeParse(body);
     if (!parsed.success) return { ok: false, kind: "bad_response", status: res.status };
     const { id, verdict, result_url } = parsed.data;
-    // Only ever navigate to a results path on this origin, whatever the response says.
     const resultUrl = RESULT_PATH.test(result_url) ? result_url : `/results/${encodeURIComponent(id)}`;
     return { ok: true, id, verdict, resultUrl };
   }
@@ -99,7 +90,6 @@ function apiError(code: ErrorCode, retryable: boolean, res: Response): ClassifyO
   };
 }
 
-/** `Retry-After` is either a number of seconds or an HTTP date. Clamped to one day. */
 export function parseRetryAfter(value: string | null): number | null {
   if (!value) return null;
   const trimmed = value.trim();

@@ -34,7 +34,7 @@ def test_a_large_image_is_shrunk_to_the_longest_edge() -> None:
 def test_metadata_is_dropped_and_the_orientation_is_applied() -> None:
     src = io.BytesIO()
     exif = Image.Exif()
-    exif[0x0112] = 6  # orientation: rotate 90 degrees clockwise to display
+    exif[0x0112] = 6
     exif[0x010F] = "CameraMaker"
     Image.new("RGB", (400, 300), (30, 30, 200)).save(src, "JPEG", exif=exif)
     out = sanitize_image(src.getvalue())
@@ -45,7 +45,7 @@ def test_metadata_is_dropped_and_the_orientation_is_applied() -> None:
 
 
 def test_a_transparent_png_is_flattened_on_white() -> None:
-    out = sanitize_image(png_bytes((800, 600), "RGBA"))  # fully transparent
+    out = sanitize_image(png_bytes((800, 600), "RGBA"))
     with Image.open(io.BytesIO(out.data)) as result:
         assert result.mode == "RGB"
         r, g, b = result.getpixel((5, 5))

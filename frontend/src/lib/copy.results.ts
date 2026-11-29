@@ -1,7 +1,3 @@
-/**
- * Copy for the results page and the audit log. Same rules as copy.ts:
- * British English, precise, calm, no exclamation marks.
- */
 export const RESULTS_COPY = {
   result: {
     title: "Result",
@@ -15,7 +11,6 @@ export const RESULTS_COPY = {
     confidenceBand: { high: "High", medium: "Medium", low: "Low" },
     modelReported: "model-reported",
     columns: { criterion: "Criterion", result: "Result", evidence: "Evidence" },
-    // Reads as one line with the two counts: "3 of 4 criteria met".
     tally: { of: "of", met: "criteria met" },
     record: {
       heading: "Record details",

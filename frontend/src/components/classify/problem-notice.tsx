@@ -5,10 +5,6 @@ import { CircleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CLASSIFY_COPY, retryInLabel } from "@/lib/copy.classify";
 
-/**
- * Why there is no result, and what to do next. Mount it with a fresh `key`
- * for each new problem so the countdown starts from the new wait.
- */
 export function ProblemNotice({
   message,
   canRetry,
@@ -18,7 +14,6 @@ export function ProblemNotice({
 }: {
   message: string;
   canRetry: boolean;
-  /** From the `Retry-After` header of a 429; the retry button stays off until it has passed. */
   retryAfterSeconds: number | null;
   onRetry: () => void;
   onChooseAnother: () => void;

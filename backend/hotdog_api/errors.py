@@ -1,7 +1,4 @@
-"""One error envelope for every failure: `{"error": {"code", "message", "retryable"}}`.
-
-No handler ever returns a stack trace or an exception message to the client.
-"""
+"""One error envelope for every failure: `{"error": {"code", "message", "retryable"}}`."""
 
 import logging
 from enum import StrEnum
@@ -28,7 +25,7 @@ class ErrorCode(StrEnum):
     STORAGE_FAILED = "STORAGE_FAILED"
     DB_WRITE_FAILED = "DB_WRITE_FAILED"
     INTERNAL = "INTERNAL"
-    NOT_FOUND = "NOT_FOUND"  # not in the classify contract: unknown paths and missing records
+    NOT_FOUND = "NOT_FOUND"
 
 
 class ErrorSpec(NamedTuple):
@@ -93,7 +90,6 @@ def register_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(StarletteHTTPException)
     async def _http_error(_: Request, exc: StarletteHTTPException) -> JSONResponse:
-        # Raised by the router itself: unknown path (404), wrong method (405) and the like.
         if exc.status_code == 404:
             return error_response(ErrorCode.NOT_FOUND)
         if exc.status_code < 500:

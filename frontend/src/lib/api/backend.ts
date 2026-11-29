@@ -2,14 +2,6 @@ import "server-only";
 import { z } from "zod";
 import { ClassificationSchema, type ClassificationRecord, type CriterionKey } from "@/lib/api/schemas";
 
-/**
- * Server-side access to the Python backend (the Hot Dog API).
- *
- * On Vercel, `BACKEND_INTERNAL_URL` is a service binding: a private,
- * deployment-aware URL that exists at runtime only (never during the build).
- * Locally the backend runs on port 8000. The browser never uses this module;
- * it calls `/api/*` on its own origin.
- */
 const LOCAL_BACKEND = "http://127.0.0.1:8000";
 
 export function hasBackendBinding(): boolean {
@@ -21,7 +13,6 @@ export function backendUrl(path: string): URL {
   return new URL(path, base);
 }
 
-/** `GET /api/health`. Extra keys in the response are ignored. */
 export const HealthSchema = z.object({
   ok: z.boolean(),
   db: z.string(),
@@ -35,7 +26,6 @@ export type HealthResult =
 
 const HEALTH_TIMEOUT_MS = 5_000;
 
-/** Never throws: an unreachable backend is a state the status page renders. */
 export async function getHealth(): Promise<HealthResult> {
   const started = performance.now();
   try {
@@ -44,7 +34,6 @@ export async function getHealth(): Promise<HealthResult> {
       headers: { accept: "application/json" },
       signal: AbortSignal.timeout(HEALTH_TIMEOUT_MS),
     });
-    // A failed database check answers 503 with the same body, so parse before judging the status.
     const parsed = HealthSchema.safeParse(await res.json());
     if (!parsed.success) {
       console.error(JSON.stringify({ at: "backend.getHealth", error: "bad_response", status: res.status }));
@@ -64,19 +53,11 @@ export async function getHealth(): Promise<HealthResult> {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Classification records: the results page, the audit log and the live counts.
-// Every function below returns a discriminated result and never throws, so a
-// page can render "not found" and "backend unavailable" as states.
-// ---------------------------------------------------------------------------
-
 const READ_TIMEOUT_MS = 8_000;
 
-// The record's shape lives in `schemas.ts`, which browser code can import too.
 export { ClassificationSchema };
 export type { ClassificationRecord, CriterionKey };
 
-/** One numbered page of the audit log. `total_pages` is 0 when there are no records. */
 const PageSchema = z.object({
   items: z.array(ClassificationSchema),
   page: z.number().int(),
@@ -101,7 +82,6 @@ export type RecordResult =
 export type PageResult = { kind: "ok"; page: ClassificationPage } | { kind: "unavailable" };
 export type StatsResult = { kind: "ok"; stats: Stats } | { kind: "unavailable" };
 
-/** GET a backend URL and validate the JSON. `null` covers a failed call, a non-2xx status and a bad shape. */
 async function readJson<T>(at: string, url: URL, schema: z.ZodType<T>): Promise<{ status: number; data: T | null } | null> {
   try {
     const res = await fetch(url, {
@@ -125,7 +105,6 @@ async function readJson<T>(at: string, url: URL, schema: z.ZodType<T>): Promise<
   }
 }
 
-/** `GET /api/classifications/{id}`. An unknown id (404) and a malformed id (400) are both `not_found`. */
 export async function getClassification(id: string): Promise<RecordResult> {
   const url = backendUrl(`/api/classifications/${encodeURIComponent(id)}`);
   const res = await readJson("backend.getClassification", url, ClassificationSchema);
@@ -134,10 +113,8 @@ export async function getClassification(id: string): Promise<RecordResult> {
   return { kind: "unavailable" };
 }
 
-/** The backend rejects a higher page number (400), so callers clamp to this first. */
 export const MAX_AUDIT_PAGE = 100_000;
 
-/** `GET /api/classifications`: one numbered page, newest first. A page past the last one has no items. */
 export async function listClassifications(opts: { page?: number; pageSize?: number } = {}): Promise<PageResult> {
   const url = backendUrl("/api/classifications");
   url.searchParams.set("page", String(opts.page ?? 1));
@@ -146,7 +123,6 @@ export async function listClassifications(opts: { page?: number; pageSize?: numb
   return res?.data ? { kind: "ok", page: res.data } : { kind: "unavailable" };
 }
 
-/** `GET /api/stats`: totals for the audit log tiles and the landing page counts. */
 export async function getStats(): Promise<StatsResult> {
   const res = await readJson("backend.getStats", backendUrl("/api/stats"), StatsSchema);
   return res?.data ? { kind: "ok", stats: res.data } : { kind: "unavailable" };
