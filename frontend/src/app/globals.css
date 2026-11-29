@@ -46,6 +46,12 @@
     from { transform: translateY(-100%); }
     to { transform: translateY(400%); }
   }
+  /* Indeterminate progress bar: a 1/3-width segment sweeping across its track. */
+  --animate-indeterminate: indeterminate 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  @keyframes indeterminate {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(300%); }
+  }
 }
 
 /* Naming trap: shadcn's `accent` is the hover surface. The brand colour is `--brand`. */
