@@ -6,7 +6,7 @@ import { RotateCw, X } from "lucide-react";
 import { getStats, listClassifications, MAX_AUDIT_PAGE } from "@/lib/api/backend";
 import { RESULTS_COPY } from "@/lib/copy.results";
 import { auditPageHref } from "@/lib/pagination";
-import { AuditTable } from "@/components/audit/audit-table";
+import { AuditTable, rise } from "@/components/audit/audit-table";
 import { Pagination } from "@/components/audit/pagination";
 import { StatTiles } from "@/components/audit/stat-tiles";
 
@@ -51,8 +51,9 @@ export default async function AuditPage({ searchParams }: Props) {
         </div>
 
         <div className="mt-10">
+          {/* Whatever fills this slot arrives straight after the three stat tiles (0–2). */}
           {list.kind === "unavailable" ? (
-            <div>
+            <div className="rise-in" style={rise(3)}>
               <div role="alert" className="border border-destructive px-4 py-4">
                 <p className="flex items-center gap-2 text-base font-medium text-destructive">
                   <X aria-hidden="true" className="size-4" strokeWidth={2.5} />
@@ -67,7 +68,7 @@ export default async function AuditPage({ searchParams }: Props) {
               </a>
             </div>
           ) : list.page.items.length === 0 ? (
-            <div className="border border-dashed border-input px-6 py-14 text-center">
+            <div className="rise-in border border-dashed border-input px-6 py-14 text-center" style={rise(3)}>
               <p className="text-xl font-medium">{copy.empty.heading}</p>
               <p className="mt-2 text-base text-muted-foreground">{copy.empty.body}</p>
               <div className="mt-6 flex justify-center">
@@ -85,6 +86,7 @@ export default async function AuditPage({ searchParams }: Props) {
                 total={list.page.total}
                 totalPages={list.page.total_pages}
                 shown={list.page.items.length}
+                riseOrder={4 + list.page.items.length} // after the table header (3) and its rows (4 on)
               />
             </>
           )}

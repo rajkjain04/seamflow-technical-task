@@ -8,6 +8,16 @@ import { VerdictStamp } from "@/components/shared/verdict-stamp";
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-strong";
 const SMALL_STAMP = "h-7 gap-1.5 px-2 text-xs [&>svg]:size-3.5";
 
+/**
+ * Inline style for `.rise-in` (globals.css): the element's step in the audit page's
+ * arrival sequence, 45 ms apart. One sequence runs down the page so it reads as a
+ * single arrival: stat tiles 0–2, table header 3, body rows 4 on (phone list items
+ * 3 on, as only one of the two is shown), pagination after the last row.
+ */
+export function rise(order: number) {
+  return { "--rise-order": order } as React.CSSProperties;
+}
+
 /** The stored 96 px thumbnail, or a neutral box when the record is marked sensitive. */
 function Thumb({ thumb }: { thumb: string | null }) {
   const copy = RESULTS_COPY.audit;
@@ -46,7 +56,7 @@ export function AuditTable({ items }: { items: ClassificationRecord[] }) {
     <>
       <table className="hidden w-full border border-border text-left text-sm md:table">
         <thead className="border-b border-border bg-muted text-xs uppercase tracking-wider text-muted-foreground">
-          <tr>
+          <tr className="rise-in" style={rise(3)}>
             {Object.values(columns).map((label) => (
               <th key={label} scope="col" className="px-4 py-2.5 font-normal">
                 {label}
@@ -55,8 +65,12 @@ export function AuditTable({ items }: { items: ClassificationRecord[] }) {
           </tr>
         </thead>
         <tbody>
-          {items.map((item) => (
-            <tr key={item.id} className="border-b border-border transition-colors last:border-b-0 hover:bg-accent">
+          {items.map((item, index) => (
+            <tr
+              key={item.id}
+              className="rise-in border-b border-border transition-colors last:border-b-0 hover:bg-accent"
+              style={rise(4 + index)}
+            >
               <td className="px-4 py-3">
                 <Link
                   href={`/results/${item.id}`}
@@ -83,8 +97,8 @@ export function AuditTable({ items }: { items: ClassificationRecord[] }) {
       </table>
 
       <ul className="border border-border md:hidden">
-        {items.map((item) => (
-          <li key={item.id} className="border-b border-border last:border-b-0">
+        {items.map((item, index) => (
+          <li key={item.id} className="rise-in border-b border-border last:border-b-0" style={rise(3 + index)}>
             <Link href={`/results/${item.id}`} className={`flex items-start gap-3 px-4 py-4 hover:bg-accent ${FOCUS}`}>
               <Thumb thumb={item.thumb_b64} />
               <span className="min-w-0 flex-1">

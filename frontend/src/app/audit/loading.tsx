@@ -1,6 +1,7 @@
 import { RESULTS_COPY } from "@/lib/copy.results";
-import { Skeleton } from "@/components/ui/skeleton";
+import { AuditTableSkeleton, PaginationSkeleton, StatTilesSkeleton } from "@/components/audit/audit-skeleton";
 
+/** The audit page while its data loads. Laid out exactly like page.tsx, so nothing jumps when the records arrive. */
 export default function AuditLoading() {
   const copy = RESULTS_COPY.audit;
 
@@ -13,17 +14,14 @@ export default function AuditLoading() {
         <p role="status" className="sr-only">
           {copy.loading}
         </p>
-        <div className="mt-10 grid grid-cols-1 gap-px sm:grid-cols-3">
-          {Object.values(copy.tiles)
-            .slice(0, 3)
-            .map((label) => (
-              <Skeleton key={label} className="h-24 w-full" />
-            ))}
+
+        <div className="mt-10">
+          <StatTilesSkeleton />
         </div>
-        <div className="mt-10 space-y-px">
-          {Array.from({ length: 6 }, (_, i) => (
-            <Skeleton key={i} className="h-[4.5rem] w-full" />
-          ))}
+
+        <div className="mt-10">
+          <AuditTableSkeleton />
+          <PaginationSkeleton />
         </div>
       </div>
     </section>

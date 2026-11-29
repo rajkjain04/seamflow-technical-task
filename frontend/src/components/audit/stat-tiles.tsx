@@ -1,10 +1,12 @@
 import type { Stats } from "@/lib/api/backend";
 import { RESULTS_COPY } from "@/lib/copy.results";
 import { formatLatency } from "@/components/result/record-format";
+import { rise } from "@/components/audit/audit-table";
 
-function Tile({ label, value }: { label: string; value: string }) {
+/** `order` is the tile's step in the page's arrival sequence; the tiles come first. */
+function Tile({ label, value, order }: { label: string; value: string; order: number }) {
   return (
-    <div className="border-b border-r border-border px-4 py-5">
+    <div className="rise-in border-b border-r border-border px-4 py-5" style={rise(order)}>
       <dt className="text-xs uppercase tracking-wider text-muted-foreground">{label}</dt>
       <dd className="mt-2 font-mono text-3xl tabular-nums">{value}</dd>
     </div>
@@ -19,9 +21,9 @@ export function StatTiles({ stats }: { stats: Stats | null }) {
 
   return (
     <dl className="grid grid-cols-1 border-l border-t border-border sm:grid-cols-3">
-      <Tile label={tiles.total} value={stats ? stats.total.toLocaleString("en-GB") : tiles.none} />
-      <Tile label={tiles.hotDogShare} value={share} />
-      <Tile label={tiles.median} value={median} />
+      <Tile label={tiles.total} value={stats ? stats.total.toLocaleString("en-GB") : tiles.none} order={0} />
+      <Tile label={tiles.hotDogShare} value={share} order={1} />
+      <Tile label={tiles.median} value={median} order={2} />
     </dl>
   );
 }

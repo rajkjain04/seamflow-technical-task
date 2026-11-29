@@ -85,6 +85,8 @@
   --brand-strong: oklch(0.56 0.12 72); /* #9f6700: accent text on white, 4.8:1 */
   --brand-tint: oklch(0.93 0.06 88);
   --brand-ink: oklch(0.38 0.07 75);
+  --skeleton: oklch(0.915 0.006 264.5); /* placeholders: a step darker than --border, easy to see on white */
+  --skeleton-highlight: oklch(1 0 0 / 0.7);
 }
 
 /* A dark band is `<section className="dark bg-background text-foreground">`. No theme toggle. */
@@ -110,6 +112,8 @@
   --brand-strong: var(--brand); /* mustard is 12.8:1 on black */
   --brand-tint: oklch(0.38 0.07 75);
   --brand-ink: oklch(0.93 0.06 88);
+  --skeleton: oklch(1 0 0 / 12%);
+  --skeleton-highlight: oklch(1 0 0 / 0.1);
 }
 
 @layer base {
@@ -204,4 +208,50 @@
 
 @keyframes reveal-failsafe {
   to { opacity: 1; translate: none; }
+}
+
+/*
+ * Audit log motion.
+ * `.skeleton-wave` is a placeholder block: a solid --skeleton fill, plus a soft band of
+ * light that sweeps across it. Give each block `--wave-order` (0, 1, 2...) and
+ * the sweep runs down the page as a wave instead of every block flashing at once.
+ * (Not `.shimmer`: shadcn/tailwind.css already defines that as a text effect.)
+ * `.rise-in` is for content arriving: it fades up from a slight blur, in order of
+ * `--rise-order` (0, 1, 2...), 45 ms apart.
+ * Both are gated on motion preference: with reduced motion the placeholders are
+ * still, and content is simply there, with no delay and nothing hidden.
+ */
+@layer components {
+  .skeleton-wave {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--skeleton);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .skeleton-wave::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      translate: -100% 0;
+      background: linear-gradient(90deg, transparent 0%, var(--skeleton-highlight) 50%, transparent 100%);
+      animation: skeleton-sweep 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      animation-delay: calc(var(--wave-order, 0) * 70ms);
+    }
+    .rise-in {
+      animation: rise-in 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--rise-order, 0) * 45ms);
+    }
+  }
+}
+
+@keyframes skeleton-sweep {
+  to { translate: 100% 0; }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+    filter: blur(4px);
+  }
 }
