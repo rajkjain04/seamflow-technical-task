@@ -22,3 +22,9 @@ build/
 .DS_Store
 .vercel
 .env*
+!.env.example
+
+# Node
+node_modules/
+.next/
+*.tsbuildinfo
