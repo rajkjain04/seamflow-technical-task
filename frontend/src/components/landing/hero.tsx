@@ -1,7 +1,7 @@
 import { COPY } from "@/lib/copy";
 import { LANDING } from "@/lib/copy.landing";
 import { FEATURES } from "@/lib/features";
-import { Container, Eyebrow, PrimaryLink, TextLink } from "@/components/landing/primitives";
+import { Container, Eyebrow, PrimaryLink, TextLink, reveal } from "@/components/landing/primitives";
 import { ScanDemo } from "@/components/landing/scan-demo";
 
 /** Dark, full-height band: the claim, the two actions, the product, then four facts. */
@@ -36,15 +36,19 @@ export function Hero() {
           </p>
         </div>
 
-        <ScanDemo />
+        {/* Below the fold on a phone, so it rises in there; on screen at load on a desktop, so never hidden. */}
+        <div {...reveal()}>
+          <ScanDemo />
+        </div>
       </Container>
 
       <div className="border-t border-border">
         <Container>
           <ul className="grid sm:grid-cols-2 lg:grid-cols-4">
-            {LANDING.proof.map((fact) => (
+            {LANDING.proof.map((fact, index) => (
               <li
                 key={fact.lead}
+                {...reveal(index)}
                 className="border-b border-border py-6 last:border-b-0 sm:max-lg:odd:pr-6 sm:max-lg:even:border-l sm:max-lg:even:pl-6 sm:max-lg:[&:nth-last-child(-n+2)]:border-b-0 lg:border-b-0 lg:border-l lg:px-6 lg:first:border-l-0 lg:first:pl-0 lg:last:pr-0"
               >
                 <p className="text-base font-medium">{fact.lead}</p>

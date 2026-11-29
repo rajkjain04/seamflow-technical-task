@@ -1,7 +1,7 @@
 import { COPY } from "@/lib/copy";
 import { LANDING } from "@/lib/copy.landing";
 import { FEATURES } from "@/lib/features";
-import { Container, SectionHeading } from "@/components/landing/primitives";
+import { Container, SectionHeading, reveal } from "@/components/landing/primitives";
 
 /** White band: the four steps in a hairline grid, each with one line of specifics. */
 export function HowItWorks() {
@@ -16,7 +16,7 @@ export function HowItWorks() {
 
         <ol className="mt-12 grid border-l border-t border-border sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
           {howItWorks.steps.map((step, index) => (
-            <li key={step.n} className="flex flex-col border-b border-r border-border p-6 lg:p-8">
+            <li key={step.n} {...reveal(index)} className="flex flex-col border-b border-r border-border p-6 lg:p-8">
               <p className="font-mono text-xs tabular-nums text-brand-strong">{step.n}</p>
               <h3 className="mt-8 text-xl font-medium tracking-tight">{step.title}</h3>
               <p className="mt-3 text-pretty text-sm leading-relaxed text-muted-foreground">

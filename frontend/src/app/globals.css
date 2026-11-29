@@ -127,3 +127,26 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/*
+ * Scroll reveal (components/landing/reveal-on-scroll.tsx). Markup only marks a
+ * block with `data-reveal`, which hides nothing: the server render, a page
+ * without JavaScript, print and reduced motion all show everything. The observer
+ * sets "pending" on blocks still below the fold and "shown" as each scrolls in.
+ * In the components layer so a utility on the same element wins; do not put
+ * `data-reveal` on an element that has its own transition, wrap it instead.
+ */
+@layer components {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    [data-reveal="pending"] {
+      opacity: 0;
+      translate: 0 1rem;
+    }
+    [data-reveal="shown"] {
+      transition:
+        opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
+        translate 600ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: calc(var(--reveal-order, 0) * 70ms);
+    }
+  }
+}
