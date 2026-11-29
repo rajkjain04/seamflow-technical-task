@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ImageOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -24,12 +24,14 @@ export function LoadingImage({
   const ref = useRef<HTMLImageElement>(null);
   const [state, setState] = useState<State>("initial");
   const [slow, setSlow] = useState(false);
+  const [waited, setWaited] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const img = ref.current;
     if (!img) return;
     if (!img.complete) setState("loading");
     else setState(img.naturalWidth > 0 ? "loaded" : "error");
+    setWaited(!img.complete);
     setSlow(false);
   }, [src]);
 
@@ -75,7 +77,11 @@ export function LoadingImage({
           src={src}
           alt={alt}
           data-image-state={state}
-          onLoad={() => setState("loaded")}
+          data-image-waited={waited ? "" : undefined}
+          onLoad={(event) => {
+            const shown = () => setState("loaded");
+            event.currentTarget.decode().then(shown, shown);
+          }}
           onError={() => setState("error")}
           className={cn(
             className,

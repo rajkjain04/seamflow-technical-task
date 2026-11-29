@@ -5,7 +5,15 @@ import { RESULT_STAGE, seq } from "@/lib/motion";
 import { EvidencePhoto } from "@/components/result/evidence-photo";
 import { Stage } from "@/components/result/stage";
 
-export function EvidenceImage({ image, alt }: { image: ClassificationRecord["image"]; alt: string }) {
+export function EvidenceImage({
+  image,
+  thumb,
+  alt,
+}: {
+  image: ClassificationRecord["image"];
+  thumb: ClassificationRecord["thumb_b64"];
+  alt: string;
+}) {
   const { withheld, imageLoading: loading, imageUnavailable: unavailable } = RESULTS_COPY.result;
 
   if (!image) {
@@ -34,6 +42,7 @@ export function EvidenceImage({ image, alt }: { image: ClassificationRecord["ima
         alt={alt}
         width={image.width}
         height={image.height}
+        thumb={thumb}
         loadingLabel={loading}
         errorLabel={unavailable}
       />
