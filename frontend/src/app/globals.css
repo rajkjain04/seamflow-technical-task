@@ -136,6 +136,18 @@
       animation: typed-caret var(--hold) var(--at);
     }
   }
+  /*
+   * Typing that waits to be seen (components/landing/type-on-view.tsx). Paused,
+   * which keeps every character hidden at its start, until the wrapper is marked
+   * "go" as it scrolls into view. Only when scripts run: without JavaScript nothing
+   * would ever mark it, so the heading types out on load as usual.
+   */
+  @media (scripting: enabled) {
+    [data-type-on-view]:not([data-typing="go"]) .typed-char,
+    [data-type-on-view]:not([data-typing="go"]) .typed-char::after {
+      animation-play-state: paused;
+    }
+  }
 }
 
 @keyframes typed-char {

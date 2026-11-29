@@ -33,9 +33,20 @@ export function typeOut(lines: readonly string[]): Typing {
   return { text: lines.join(" "), lines: typed, doneAt: clock };
 }
 
-export function TypedHeadline({ id, typing, className }: { id?: string; typing: Typing; className?: string }) {
+export function TypedHeadline({
+  id,
+  typing,
+  className,
+  as: Heading = "h1",
+}: {
+  id?: string;
+  typing: Typing;
+  className?: string;
+  /** The page title is an h1; a section heading further down is an h2. */
+  as?: "h1" | "h2";
+}) {
   return (
-    <h1 id={id} aria-label={typing.text} className={className}>
+    <Heading id={id} aria-label={typing.text} className={className}>
       {typing.lines.map((line, lineIndex) => (
         <span key={lineIndex} aria-hidden="true" className="block">
           {line.map((key, keyIndex) => (
@@ -49,6 +60,6 @@ export function TypedHeadline({ id, typing, className }: { id?: string; typing: 
           ))}
         </span>
       ))}
-    </h1>
+    </Heading>
   );
 }
