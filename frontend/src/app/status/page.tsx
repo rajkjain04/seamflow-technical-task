@@ -1,41 +1,15 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { Check, Minus, TriangleAlert, X } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Check, X } from "lucide-react";
 import { getHealth, hasBackendBinding } from "@/lib/api/backend";
 import { COPY } from "@/lib/copy";
 import { formatUtc, shortCommit } from "@/lib/format";
+import { Row, State, type Tone } from "@/components/status/status-parts";
 
 export const metadata: Metadata = { title: COPY.status.title };
 
-type Tone = "ok" | "warn" | "error" | "neutral";
-
-const TONE: Record<Tone, { icon: typeof Check; className: string }> = {
-  ok: { icon: Check, className: "border-foreground text-foreground" },
-  warn: { icon: TriangleAlert, className: "border-brand-strong text-brand-strong" },
-  error: { icon: X, className: "border-destructive text-destructive" },
-  neutral: { icon: Minus, className: "border-border text-muted-foreground" },
-};
-
-/** Icon plus words, never colour alone. */
-function State({ tone, children }: { tone: Tone; children: React.ReactNode }) {
-  const { icon: Icon, className } = TONE[tone];
-  return (
-    <span className={cn("inline-flex h-7 items-center gap-1.5 border px-2 text-sm font-medium", className)}>
-      <Icon aria-hidden="true" className="size-3.5" strokeWidth={2.5} />
-      {children}
-    </span>
-  );
-}
-
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="grid grid-cols-1 gap-1 border-b border-border px-4 py-4 last:border-b-0 sm:grid-cols-[14rem_1fr] sm:items-center sm:gap-4">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="text-sm">{children}</dd>
-    </div>
-  );
-}
+/** Results ease in over the loading state instead of snapping into place. */
+const REVEAL = "animate-in fade-in slide-in-from-bottom-1 duration-500 ease-out fill-mode-both";
 
 function databaseState(db: string): { tone: Tone; label: string } {
   const { state } = COPY.status;
@@ -64,7 +38,7 @@ export default async function StatusPage() {
         <p className="mt-4 text-lg text-muted-foreground">{status.subhead}</p>
 
         {!result.reachable ? (
-          <div role="alert" className="mt-10 border border-destructive px-4 py-4">
+          <div role="alert" className={`mt-10 border border-destructive px-4 py-4 ${REVEAL}`}>
             <p className="flex items-center gap-2 text-base font-medium text-destructive">
               <X aria-hidden="true" className="size-4" strokeWidth={2.5} />
               {status.unreachable.heading}
@@ -74,12 +48,20 @@ export default async function StatusPage() {
             </p>
           </div>
         ) : !result.health.ok ? (
-          <p role="status" className="mt-10 border border-brand-strong px-4 py-3 text-sm text-muted-foreground">
+          <p role="status" className={`mt-10 border border-brand-strong px-4 py-3 text-sm text-muted-foreground ${REVEAL}`}>
             {status.degraded}
           </p>
-        ) : null}
+        ) : (
+          <div role="status" className={`mt-10 border border-foreground px-4 py-4 ${REVEAL}`}>
+            <p className="flex items-center gap-2 text-base font-medium">
+              <Check aria-hidden="true" className="size-4" strokeWidth={2.5} />
+              {status.operational.heading}
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">{status.operational.body}</p>
+          </div>
+        )}
 
-        <dl className="mt-10 border border-border">
+        <dl className={`mt-10 border border-border ${REVEAL}`}>
           <Row label={rows.frontend}>
             <State tone="ok">{state.operational}</State>
           </Row>

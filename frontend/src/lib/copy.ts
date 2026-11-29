@@ -183,7 +183,15 @@ export const COPY = {
     },
     degraded: "The API answered, but reported a failed check. Classification may be unavailable.",
     none: "–",
-    loading: "Checking the service",
+    loadingState: {
+      heading: "Running health checks",
+      body: "Contacting the Hot Dog API and its database over the private service link.",
+      checking: "Checking",
+    },
+    operational: {
+      heading: "All systems operational",
+      body: "The web application, the Hot Dog API and the database all passed their checks.",
+    },
   },
 
   notFound: {
