@@ -141,7 +141,7 @@ export const LANDING = {
       "JPEG, PNG or WebP, up to 4 MB",
       "4 criteria, each met or not met",
       "4 of 4 met → Hot Dog",
-      "/results/<record id>",
+      "One shareable link per result",
     ],
   },
 
