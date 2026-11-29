@@ -183,5 +183,15 @@
         translate 600ms cubic-bezier(0.22, 1, 0.36, 1);
       transition-delay: calc(var(--reveal-order, 0) * 70ms);
     }
+    /*
+     * An animation inside a block that is still waiting starts when the block is
+     * shown, not at load. This is what lets a typed headline further down the
+     * page type as it scrolls into view. Important, so it beats animation utilities.
+     */
+    [data-reveal="pending"] *,
+    [data-reveal="pending"] *::before,
+    [data-reveal="pending"] *::after {
+      animation: none !important;
+    }
   }
 }

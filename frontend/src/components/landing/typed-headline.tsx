@@ -9,7 +9,7 @@ const REST_MS: Record<string, number> = { "?": 360, ",": 160, ".": 280 };
 
 type Key = {
   char: string;
-  /** When the character appears, in milliseconds from the first paint. */
+  /** When the character appears, in milliseconds from the start: the first paint, or the reveal (see TypedHeadline). */
   at: number;
   /** How long the caret then stays behind it, until the next key. */
   hold: number;
@@ -45,17 +45,30 @@ export function typeOut(lines: readonly string[]): Typing {
 }
 
 /**
- * A page heading that types itself out, one character at a time, in CSS alone
+ * A heading that types itself out, one character at a time, in CSS alone
  * (see `.typed-char` in globals.css). Still a Server Component.
  *
  * Every character is in the HTML from the start and only hidden until its turn,
  * so the lines wrap once and nothing moves as the text arrives. Assistive
  * technology gets the headline as a single label instead of fifty-odd letters,
  * and with reduced motion the text is simply there.
+ *
+ * It types from the first paint. Inside a `data-reveal` block that starts below
+ * the fold it waits instead, and types as the block scrolls into view.
  */
-export function TypedHeadline({ id, typing, className }: { id?: string; typing: Typing; className?: string }) {
+export function TypedHeadline({
+  as: Heading = "h1",
+  id,
+  typing,
+  className,
+}: {
+  as?: "h1" | "h2";
+  id?: string;
+  typing: Typing;
+  className?: string;
+}) {
   return (
-    <h1 id={id} aria-label={typing.text} className={className}>
+    <Heading id={id} aria-label={typing.text} className={className}>
       {typing.lines.map((line, lineIndex) => (
         <span key={lineIndex} aria-hidden="true" className="block">
           {line.map((key, keyIndex) => (
@@ -69,6 +82,6 @@ export function TypedHeadline({ id, typing, className }: { id?: string; typing: 
           ))}
         </span>
       ))}
-    </h1>
+    </Heading>
   );
 }
