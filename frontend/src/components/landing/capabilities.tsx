@@ -26,17 +26,17 @@ export function Capabilities() {
               {...reveal(index % 2)}
               className={cn("flex flex-col border-b border-r border-border p-6 lg:p-10", SPANS[index])}
             >
-              <p className="text-xs uppercase tracking-wider text-brand-strong">{item.label}</p>
-              <h3 className="mt-6 text-2xl font-medium leading-tight tracking-tight">{item.title}</h3>
-              <p className="mt-4 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground">{item.body}</p>
+              <p className="text-sm uppercase tracking-wider text-brand-strong">{item.label}</p>
+              <h3 className="mt-6 text-3xl font-medium leading-tight tracking-tight">{item.title}</h3>
+              <p className="mt-4 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">{item.body}</p>
               <dl className="mt-auto pt-10">
                 {item.details.map((detail) => (
                   <div
                     key={detail.key}
                     className="flex items-baseline justify-between gap-6 border-t border-border py-3 last:pb-0"
                   >
-                    <dt className="text-sm text-muted-foreground">{detail.key}</dt>
-                    <dd className="text-right font-mono text-xs tabular-nums">{detail.value}</dd>
+                    <dt className="text-base text-muted-foreground">{detail.key}</dt>
+                    <dd className="text-right font-mono text-sm tabular-nums">{detail.value}</dd>
                   </div>
                 ))}
               </dl>
