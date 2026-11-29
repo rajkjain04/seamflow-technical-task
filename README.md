@@ -1,4 +1,4 @@
-# SEEFOOD: Hot Dog / Not Hot Dog
+# Hot Dog / Not Hot Dog
 
 Upload an image, get a definitive answer: **Hot Dog** or **Not Hot Dog**, with the reason behind it.
 
