@@ -94,7 +94,6 @@ export const COPY = {
   footer: {
     legal:
       "HOTDOG is a demonstration product, not a commercial service. Results are AI-generated. The name and \"Hot Dog / Not Hot Dog\" are a nod to HBO's Silicon Valley. HOTDOG is not affiliated with HBO.",
-    build: "Build",
   },
 
   demoBanner:

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { COPY } from "@/lib/copy";
 import { FEATURES } from "@/lib/features";
-import { shortCommit } from "@/lib/format";
 import { Wordmark } from "@/components/site/wordmark";
 
 const LINKS = [
@@ -12,9 +11,6 @@ const LINKS = [
 ];
 
 export function SiteFooter() {
-  // Set by Vercel at build time; absent locally.
-  const commit = shortCommit(process.env.VERCEL_GIT_COMMIT_SHA);
-
   return (
     <footer className="dark border-t border-border bg-background text-foreground">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -35,13 +31,8 @@ export function SiteFooter() {
             ))}
           </nav>
         </div>
-        <div className="mt-10 flex flex-col gap-4 border-t border-border pt-6 md:flex-row md:items-start md:justify-between">
+        <div className="mt-10 border-t border-border pt-6">
           <p className="max-w-3xl text-xs leading-relaxed text-muted-foreground">{COPY.footer.legal}</p>
-          {commit ? (
-            <p className="shrink-0 font-mono text-xs text-muted-foreground">
-              {COPY.footer.build} {commit}
-            </p>
-          ) : null}
         </div>
       </div>
     </footer>
