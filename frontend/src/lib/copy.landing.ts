@@ -184,7 +184,6 @@ export const LANDING = {
     items: [
       {
         label: "Reliability",
-        title: "A verdict, every time.",
         body: "Code derives it: same evidence, same verdict. Failures are errors.",
         details: [
           { key: "Possible results", value: "2" },
@@ -194,7 +193,6 @@ export const LANDING = {
       },
       {
         label: "Explainability",
-        title: "Evidence for every verdict.",
         body: "What the model saw per criterion, and which one decided.",
         details: [
           { key: "Criteria shown", value: "4 of 4" },
@@ -203,7 +201,6 @@ export const LANDING = {
       },
       {
         label: "Traceability",
-        title: "A record behind every result.",
         body: "Each result traces to the exact image and rule.",
         details: [
           { key: "Image", value: "SHA-256 fingerprint" },
@@ -213,7 +210,6 @@ export const LANDING = {
       },
       {
         label: "Production controls",
-        title: "Guard rails before the model is called.",
         body: "Files checked by content, not name. Rate limited, capped daily.",
         details: [
           { key: "Upload limit", value: "4 MB" },
