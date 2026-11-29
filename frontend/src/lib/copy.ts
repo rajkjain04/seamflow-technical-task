@@ -70,6 +70,8 @@ export const COPY = {
     },
     finalCta: {
       heading: "Put an image to the test.",
+      /** The same heading in the two lines it is typed in (see final-cta.tsx). */
+      headingLines: ["Put an image", "to the test."],
       body: "It takes seconds. No sign-up.",
     },
   },
