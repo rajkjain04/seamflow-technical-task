@@ -23,7 +23,7 @@ export const LANDING = {
     pause: "Pause the example",
     play: "Play the example",
     status: { received: "Image received", assessing: "Assessing", complete: "Complete", pending: "Pending" },
-    note: "Example content, shown to illustrate a result. Not a live classification.",
+    note: "Example content. Not a live classification.",
     scenarios: [
       {
         image: "/samples/thumbs/hotdog-classic.jpg",
@@ -84,25 +84,25 @@ export const LANDING = {
   proof: [
     {
       lead: "Two results",
-      body: "Hot Dog or Not Hot Dog. There is no third state and no score to interpret.",
+      body: "No third state. No maybe.",
     },
     {
       lead: "Four criteria",
-      body: "A written standard decides it: real food, a sausage, a split bun, assembled.",
+      body: "Real food, sausage, split bun, assembled.",
     },
     {
       lead: "One record per answer",
-      body: "The verdict, the evidence, the model and the versions are stored with every result.",
+      body: "Verdict, evidence, model and versions.",
     },
     {
       lead: "Private storage",
-      body: "Uploaded images are held in a private store and served only through the application.",
+      body: "Images are served only through the app.",
     },
   ],
 
   howItWorks: {
     /** Step 01 until the sample tiles are live (FEATURES.samples). */
-    uploadWithoutSamples: "Drop in an image or browse for one. JPEG, PNG or WebP.",
+    uploadWithoutSamples: "Drop an image or browse for one.",
     /** One line of specifics under each step, in order. */
     details: [
       "JPEG, PNG or WebP, up to 4 MB",
@@ -116,35 +116,33 @@ export const LANDING = {
     eyebrow: "The standard",
     heading: "Four criteria. One rule.",
     version: "Hot Dog Standard v1.0",
-    definition:
-      "A hot dog is a real, edible, cooked sausage (frankfurter-style, any similar sausage, or a plant-based substitute) served inside a split, elongated bread bun. Toppings are irrelevant.",
+    definition: "A real, cooked sausage inside a split, elongated bun. Toppings are irrelevant.",
     criteriaHeading: "The four criteria",
     ruleHeading: "The rule",
     rule: [
       { when: "All four criteria met", verdict: "hot_dog" },
       { when: "Anything else", verdict: "not_hot_dog" },
     ],
-    ruleNote:
-      "The rule is applied in code, not by the model. It is structural on purpose: a camera can check for a bun, not for a recipe.",
+    ruleNote: "Structural on purpose: cameras see buns, not recipes.",
     casesHeading: "Hard cases",
     cases: [
       {
         input: "Corn dog",
         verdict: "not_hot_dog",
         decides: "Split bun: not met.",
-        body: "The sausage is in batter, on a stick.",
+        body: "In batter, on a stick.",
       },
       {
         input: "Bratwurst in a bun",
         verdict: "hot_dog",
         decides: "All four: met.",
-        body: "Any cooked sausage in a split bun counts. The standard does not ask for a frankfurter.",
+        body: "Any cooked sausage counts.",
       },
       {
         input: "A drawing of a hot dog",
         verdict: "not_hot_dog",
         decides: "Real food: not met.",
-        body: "A depiction is assessed as a depiction. It is not food, however accurate.",
+        body: "A depiction, however accurate.",
       },
     ],
   },
@@ -153,8 +151,8 @@ export const LANDING = {
     items: [
       {
         label: "Reliability",
-        title: "A verdict you get every time.",
-        body: "The model reports on four criteria in a fixed schema and code derives the verdict, so the same evidence always gives the same answer. Failures are reported as errors, never dressed up as a result.",
+        title: "A verdict, every time.",
+        body: "Code derives it: same evidence, same verdict. Failures are errors.",
         details: [
           { key: "Possible results", value: "2" },
           { key: "Primary model timeout", value: "25 s" },
@@ -164,7 +162,7 @@ export const LANDING = {
       {
         label: "Explainability",
         title: "Evidence for every verdict.",
-        body: "Each result lists the four criteria, met or not met, with what the model saw for each one, and one sentence naming the criterion that decided it.",
+        body: "What the model saw per criterion, and which one decided.",
         details: [
           { key: "Criteria shown", value: "4 of 4" },
           { key: "Confidence", value: "High, medium or low" },
@@ -173,7 +171,7 @@ export const LANDING = {
       {
         label: "Traceability",
         title: "A record behind every result.",
-        body: "Every answer is stored at a permanent link with what produced it, so a result can be traced to the exact image and the exact rule.",
+        body: "Each result traces to the exact image and rule.",
         details: [
           { key: "Image", value: "SHA-256 fingerprint" },
           { key: "Model", value: "The model that answered" },
@@ -183,7 +181,7 @@ export const LANDING = {
       {
         label: "Production controls",
         title: "Guard rails before the model is called.",
-        body: "Uploads are checked by content, not by file name, then re-encoded with their metadata removed. Requests are rate limited per connection and capped per day. Images go to private storage.",
+        body: "Files checked by content, not name. Rate limited, capped daily.",
         details: [
           { key: "Upload limit", value: "4 MB" },
           { key: "Accepted formats", value: "JPEG, PNG, WebP" },

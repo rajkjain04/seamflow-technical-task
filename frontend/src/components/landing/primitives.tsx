@@ -8,8 +8,18 @@ export function Container({ className, children }: { className?: string; childre
   return <div className={cn("mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8", className)}>{children}</div>;
 }
 
-export function Eyebrow({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <p className={cn("text-xs uppercase tracking-wider text-muted-foreground", className)}>{children}</p>;
+/**
+ * Marks an element to rise in once as it scrolls into view. Spread it on a block:
+ * `<li {...reveal(index)}>`. `order` staggers blocks that arrive together.
+ * Nothing is hidden by this alone; see RevealOnScroll and `[data-reveal]` in globals.css.
+ */
+export function reveal(order = 0) {
+  return { "data-reveal": "", style: { "--reveal-order": order } as React.CSSProperties };
+}
+
+/** Takes any `<p>` prop, so an eyebrow that stands alone can be given `{...reveal(n)}`. */
+export function Eyebrow({ className, ...props }: React.ComponentProps<"p">) {
+  return <p className={cn("text-xs uppercase tracking-wider text-muted-foreground", className)} {...props} />;
 }
 
 export function SectionHeading({
@@ -24,7 +34,7 @@ export function SectionHeading({
   className?: string;
 }) {
   return (
-    <div className={className}>
+    <div className={className} {...reveal()}>
       <Eyebrow>{eyebrow}</Eyebrow>
       <h2 id={id} className="mt-5 max-w-3xl text-balance text-3xl font-medium leading-[1.05] tracking-tight sm:text-4xl lg:text-5xl">
         {children}
