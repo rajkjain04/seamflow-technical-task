@@ -1,105 +1,82 @@
 # Hot Dog / Not Hot Dog
 
-Upload an image, get a definitive answer: **Hot Dog** or **Not Hot Dog**, with the reason behind it.
-
 **Live:** https://hot-dog-audit.vercel.app
 
-> **Status:** scaffolding. Frontend shell and `GET /api/health` are deployed. Classification is in progress.
+## TL;DR
 
-## The task (Seamflow take-home, 3 hours)
+- Upload an image, get a definitive answer: **Hot Dog** or **Not Hot Dog**, with the reason.
+- A vision model assesses four criteria; code derives the verdict. No third state.
+- Every answer is stored and has a permanent link; an audit log lists them all.
+- Next.js frontend and Python (FastAPI) backend, deployed together on Vercel.
 
-**Core functionality**
-- User uploads an image.
-- App analyses the image using AI/vision.
-- App responds definitively: "Hot Dog" or "Not Hot Dog".
-
-**Requirements**
-1. **Fully functional:** the core feature works reliably.
-2. **Deployed and accessible:** live URL.
-3. **Corporate/enterprise aesthetic.**
-4. **Production-ready mindset:** consider what a real product needs.
-
-**Deliverables:** live URL and source repository.
+Built for the Seamflow take-home (3 hours): a fully functional, deployed, enterprise-looking product with a production-ready mindset.
 
 ## Architecture
 
-```
-                  ┌──────────────┐
-                  │   Browser    │  downscale to JPEG before upload
-                  └──────┬───────┘
-                         │ HTTPS
-          ┌──────────────┴─── Vercel (one project) ───────────┐
-          │   /*  ▼                         /api/*  ▼         │
-          │ ┌──────────────┐  service   ┌─────────────────┐   │
-          │ │  Frontend    │──binding──▶│    Backend      │   │
-          │ │  Next.js 16  │            │    FastAPI      │   │
-          │ └──────────────┘            └──┬─────┬─────┬──┘   │
-          └────────────────────────────────┼─────┼─────┼──────┘
-                                           ▼     ▼     ▼
-                                    ┌────────┐ ┌────┐ ┌─────────┐
-                                    │ Claude │ │Neon│ │ Vercel  │
-                                    │ vision │ │ PG │ │  Blob   │
-                                    └────────┘ └────┘ └─────────┘
-                                     verdict   records  images
+```mermaid
+flowchart TB
+    B["Browser<br/>downscales the image before upload"]
+
+    subgraph V["Vercel: one project, two services"]
+        F["Frontend<br/>Next.js 16"]
+        A["Backend<br/>FastAPI, Python 3.12"]
+        F -- "private service binding" --> A
+    end
+
+    B -- "pages" --> F
+    B -- "/api/*" --> A
+
+    A -- "criteria" --> M["Claude vision<br/>Opus 5.5, Sonnet 5.5 fallback"]
+    A -- "records" --> P[("Neon Postgres")]
+    A -- "images" --> S[("Vercel Blob<br/>private")]
 ```
 
-**Request path (`POST /api/classify`):** rate limit → validate → re-encode → store image → model call → derive verdict → insert record → return permalink.
+**`POST /api/classify`:** rate limit → validate → re-encode → store image → model call → derive verdict → insert record → return permalink.
 
 ## Design decisions
 
 | Decision | Why |
 |---|---|
-| **Vision LLM, not a trained classifier** | A closed label set (Food-101, CLIP) has no reliable answer for a shoe or a drawing, and can't explain itself. |
-| **Model judges criteria; code decides the verdict** | Model returns schema-constrained JSON for four criteria: `real_food`, `sausage`, `split_bun`, `assembled`. All four met → Hot Dog, otherwise Not Hot Dog. No third state. The rule is versioned policy, auditable and testable without the model. |
-| **Confidence is a band (high/medium/low)** | A model-reported percentage implies calibration it doesn't have. |
-| **Every answer is a stored record** | Verdict, criteria, evidence, model, prompt/policy versions, image SHA-256, latency. Any answer can be traced to the exact bytes and rule that produced it. |
-| **Images in private Blob, keyed by SHA-256** | Deduplicates repeat uploads; Postgres stores the key, never a URL; images served through our own route. |
-| **Server re-encodes every upload** | Magic-byte check, size cap, strip EXIF/GPS. The stored bytes are the bytes the model saw. |
-| **Timeouts + one fallback model** | Opus 5.5 primary, Sonnet 5.5 fallback, hard timeouts. Errors are typed (`MODEL_TIMEOUT`, `RATE_LIMITED`, …), never turned into a verdict. |
-| **Per-IP rate limit + global daily budget** | Public, login-free URL that spends model credit. Counters live in Postgres, no extra service. |
-| **No login** | Reviewer path must be zero-friction. Images are stored privately, but anyone with a result link can see that result and its image; the upload page says so. |
-| **One Vercel project, two services** | One deploy and one set of secrets; Python where the AI logic lives, Next.js for the UI. |
+| Vision LLM, not a trained classifier | A closed label set has no good answer for a shoe or a drawing, and can't explain itself. |
+| Model judges criteria; code decides | Four criteria: `real_food`, `sausage`, `split_bun`, `assembled`. All met → Hot Dog. The rule is versioned and testable without the model. |
+| Confidence is a band | A model-reported percentage implies calibration it doesn't have. |
+| Every answer is a stored record | Verdict, evidence, model, prompt and policy versions, image hash, latency. |
+| Private image storage, keyed by SHA-256 | Repeat uploads are deduplicated; images are served only through the app. |
+| Server re-encodes every upload | Type check, size cap, metadata stripped. The stored bytes are the bytes the model saw. |
+| Timeouts and one fallback model | Errors are typed and never turned into a verdict. |
+| Per-IP rate limit and daily budget | A public, login-free URL spends model credit. Counters live in Postgres. |
+| No login | Zero friction for reviewers. Anyone with a result link can see it; the upload page says so. |
+| Curated homepage | The landing page replays real results, but only for the six sample images, verified by file hash on the server. |
 
-## Known limitations
+## What a real product needs next
 
-- **Edge cases are policy, not fact.** Corn dogs, bratwurst, sausage without a bun, cartoon or toy hot dogs: the four criteria decide, and some people will disagree with a given call.
-- **One model call per image.** Accuracy is measured on a small labelled set, not a benchmark.
-- **No auth.** Rate limit and daily budget protect cost; nothing stops a determined user from viewing a result link they were given.
-
-## Out of scope (what a real product needs next)
-
-- Auth, SSO, per-tenant isolation; API keys.
-- Human review queue for low-confidence results.
-- Eval set in CI gating prompt/model changes.
-- Retention/deletion policy, signed image URLs.
-- Monitoring, alerting, moderation model.
+- Auth, SSO, per-tenant isolation, API keys.
+- Human review for low-confidence results.
+- An eval set in CI gating prompt and model changes.
+- Retention and deletion policy; monitoring and alerting.
 
 ## Layout
 
 | Path | Stack |
 |---|---|
-| `frontend/` | Next.js 16 (App Router), React 19, TypeScript, Tailwind 4 |
-| `backend/` | Python 3.12, FastAPI, psycopg, Anthropic SDK |
-| `vercel.json` | Services and routing: `/api/*` → backend, everything else → frontend |
+| `frontend/` | Next.js 16, React 19, TypeScript, Tailwind 4 |
+| `backend/` | Python 3.12, FastAPI, psycopg, Pillow, Anthropic SDK |
+| `vercel.json` | `/api/*` → backend, everything else → frontend |
 
 ## Run locally
 
-Copy `.env.example` to `.env.local` at the repo root.
-
-In two terminals:
+Copy `.env.example` to `.env.local` at the repo root, then in two terminals:
 
 ```bash
-# terminal 1: API on :8000
 cd backend && uv sync && uv run uvicorn main:app --reload --port 8000
-
-# terminal 2: UI on http://localhost:3000 (proxies /api/* to :8000)
-cd frontend && npm install && npm run dev
+cd frontend && npm install && npm run dev   # http://localhost:3000, proxies /api/* to :8000
 ```
 
-Push to `main` deploys production; other branches get previews.
+A push to `main` deploys production.
 
-## Tests
+## Checks
 
 ```bash
-cd backend && uv run pytest
+cd backend && uv run ruff check . && uv run pytest -q
+cd frontend && npm run typecheck && npm run lint && npm run build
 ```
