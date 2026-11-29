@@ -1,0 +1,196 @@
+"""The read routes and the record DTO, with the database and storage replaced by fakes. No network."""
+
+import uuid
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+
+from hotdog_api import records, storage
+from main import app
+from tests.helpers import classification
+
+SHA = "1802dc4b9e2e718f8900ef31e04ff0f0a87911bc043f769e72541ac50cdc2320"
+DTO_KEYS = {
+    "id",
+    "created_at",
+    "verdict",
+    "subject",
+    "description",
+    "explanation",
+    "confidence",
+    "content_safety",
+    "criteria",
+    "image",
+    "thumb_b64",
+    "model",
+    "prompt_version",
+    "schema_version",
+    "policy_version",
+    "latency_ms",
+    "source",
+}
+
+
+def row(*, minutes_ago: int = 0, content_safety: str = "ok", verdict: str = "hot_dog") -> dict[str, Any]:
+    """A database row as psycopg returns it. `result` comes back from jsonb with its keys reordered."""
+    output = classification(content_safety=content_safety).model_dump()
+    output["criteria"] = dict(sorted(output["criteria"].items(), key=lambda kv: (len(kv[0]), kv[0])))
+    return {
+        "id": uuid.uuid4(),
+        "created_at": datetime(2026, 11, 29, 18, 0, tzinfo=UTC) - timedelta(minutes=minutes_ago),
+        "verdict": verdict,
+        "subject": output["subject"],
+        "explanation": output["explanation"],
+        "confidence": "high",
+        "content_safety": content_safety,
+        "consistent": True,
+        "result": output,
+        "image_sha256": SHA,
+        "image_key": f"images/{SHA}.jpg",
+        "image_bytes": 66991,
+        "image_width": 1024,
+        "image_height": 682,
+        "thumb_b64": "dGh1bWI=",
+        "model": "claude-opus-5-5",
+        "prompt_version": "hotdog-classify-v2",
+        "schema_version": "result-v2",
+        "policy_version": "policy-v2",
+        "latency_ms": 4074,
+        "input_tokens": 2977,
+        "output_tokens": 314,
+        "source": "upload",
+        "ip_hash": "0123456789abcdef",
+    }
+
+
+def test_the_dto_has_exactly_the_public_fields() -> None:
+    record = row()
+    dto = records.to_dto(record)
+    assert set(dto) == DTO_KEYS
+    assert dto["id"] == str(record["id"])
+    assert dto["created_at"] == "2026-11-29T18:00:00+00:00"
+    assert dto["image"] == {"sha256": SHA, "url": f"/api/images/{SHA}", "width": 1024, "height": 682}
+    assert dto["thumb_b64"] == "dGh1bWI="
+    assert list(dto["criteria"]) == ["real_food", "sausage", "split_bun", "assembled"]
+    assert dto["criteria"]["sausage"] == {"met": True, "evidence": "sausage evidence"}
+    for private in ("ip_hash", "input_tokens", "output_tokens", "image_key", "consistent", "result"):
+        assert private not in dto
+
+
+def test_a_sensitive_record_has_no_image_and_no_thumbnail() -> None:
+    dto = records.to_dto(row(content_safety="sensitive"))
+    assert dto["image"] is None
+    assert dto["thumb_b64"] is None
+    assert dto["content_safety"] == "sensitive"
+
+
+def test_get_one_returns_the_record(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    record = row()
+
+    async def get_classification(record_id: uuid.UUID) -> dict[str, Any] | None:
+        return record if record_id == record["id"] else None
+
+    monkeypatch.setattr(records, "get_classification", get_classification)
+    res = client.get(f"/api/classifications/{record['id']}")
+    assert res.status_code == 200
+    assert res.json() == records.to_dto(record)
+
+    missing = client.get(f"/api/classifications/{uuid.uuid4()}")
+    assert missing.status_code == 404
+    assert missing.json()["error"]["code"] == "NOT_FOUND"
+
+    malformed = client.get("/api/classifications/not-a-uuid")
+    assert malformed.status_code == 400
+    assert malformed.json()["error"]["code"] == "BAD_REQUEST"
+
+
+def test_list_pages_newest_first_with_a_cursor(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    rows = [row(minutes_ago=m) for m in (0, 1, 2)]
+    seen: dict[str, Any] = {}
+
+    async def list_classifications(limit: int = 25, before: datetime | None = None) -> list[dict[str, Any]]:
+        seen.update(limit=limit, before=before)
+        return rows[:limit]
+
+    monkeypatch.setattr(records, "list_classifications", list_classifications)
+
+    full = client.get("/api/classifications", params={"limit": 2}).json()
+    assert [item["id"] for item in full["items"]] == [str(r["id"]) for r in rows[:2]]
+    assert full["next_before"] == rows[1]["created_at"].isoformat()  # a full page: there may be more
+
+    client.get("/api/classifications", params={"limit": 2, "before": full["next_before"]})
+    assert seen["before"] == rows[1]["created_at"]
+
+    short = client.get("/api/classifications").json()  # default limit 25, three rows: the last page
+    assert seen["limit"] == 25
+    assert len(short["items"]) == 3
+    assert short["next_before"] is None
+
+    assert client.get("/api/classifications", params={"limit": 0}).status_code == 400
+    assert client.get("/api/classifications", params={"limit": 101}).status_code == 400
+    assert client.get("/api/classifications", params={"before": "yesterday"}).status_code == 400
+
+
+def test_stats_passes_the_counts_through(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    counts = {"total": 3, "hot_dog": 2, "not_hot_dog": 1, "median_latency_ms": 3643}
+
+    async def get_stats() -> dict[str, Any]:
+        return counts
+
+    monkeypatch.setattr(records, "get_stats", get_stats)
+    res = client.get("/api/stats")
+    assert res.status_code == 200
+    assert res.json() == counts
+
+
+def _patch_image(monkeypatch: pytest.MonkeyPatch, key: str | None, data: bytes | None | Exception) -> None:
+    async def viewable_image_key(sha256: str) -> str | None:
+        return key
+
+    async def get_image(blob_key: str) -> bytes | None:
+        if isinstance(data, Exception):
+            raise data
+        return data
+
+    monkeypatch.setattr(records, "viewable_image_key", viewable_image_key)
+    monkeypatch.setattr(storage, "get_image", get_image)
+
+
+def test_image_is_served_as_a_jpeg_with_safe_headers(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _patch_image(monkeypatch, f"images/{SHA}.jpg", b"\xff\xd8\xffjpeg-bytes")
+    res = client.get(f"/api/images/{SHA}")
+    assert res.status_code == 200
+    assert res.content == b"\xff\xd8\xffjpeg-bytes"
+    assert res.headers["content-type"] == "image/jpeg"
+    assert res.headers["x-content-type-options"] == "nosniff"
+    assert res.headers["cache-control"] == "private, max-age=300"
+
+
+def test_image_is_404_when_unknown_or_withheld(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    _patch_image(monkeypatch, None, b"never read")  # no record, or a record marks the image sensitive
+    res = client.get(f"/api/images/{SHA}")
+    assert res.status_code == 404
+    assert res.json()["error"]["code"] == "NOT_FOUND"
+
+
+def test_image_is_404_when_the_blob_is_gone(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    _patch_image(monkeypatch, f"images/{SHA}.jpg", None)
+    assert client.get(f"/api/images/{SHA}").status_code == 404
+
+
+def test_image_storage_failure_is_503(monkeypatch: pytest.MonkeyPatch) -> None:
+    _patch_image(monkeypatch, f"images/{SHA}.jpg", RuntimeError("blob down"))
+    res = TestClient(app, raise_server_exceptions=False).get(f"/api/images/{SHA}")
+    assert res.status_code == 503
+    assert res.json()["error"]["code"] == "STORAGE_FAILED"
+
+
+@pytest.mark.parametrize("bad", ["zz", SHA.upper(), SHA[:-1], SHA + "0"])
+def test_a_malformed_hash_is_a_bad_request(client: TestClient, bad: str) -> None:
+    res = client.get(f"/api/images/{bad}")
+    assert res.status_code == 400
+    assert res.json()["error"]["code"] == "BAD_REQUEST"

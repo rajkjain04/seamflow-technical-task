@@ -44,6 +44,10 @@ class Settings(BaseSettings):
     # Set by Vercel
     vercel_git_commit_sha: str | None = None
     vercel_env: str | None = None
+    # Hostnames without a scheme; the classify route's same-origin check accepts them.
+    vercel_url: str | None = None
+    vercel_branch_url: str | None = None
+    vercel_project_production_url: str | None = None
 
 
 @lru_cache
