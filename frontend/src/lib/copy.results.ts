@@ -33,6 +33,8 @@ export const RESULTS_COPY = {
     copied: { link: "Link copied" },
     copyFailed: "Couldn't copy",
     aiNotice: "AI-generated result.",
+    imageLoading: "Loading image…",
+    imageUnavailable: "Image unavailable",
     withheld: {
       label: "Image withheld",
       body: "Image withheld from public view. The verdict and the evidence stand.",

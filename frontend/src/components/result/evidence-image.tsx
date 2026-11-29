@@ -1,13 +1,14 @@
 import { EyeOff } from "lucide-react";
 import type { ClassificationRecord } from "@/lib/api/backend";
 import { RESULTS_COPY } from "@/lib/copy.results";
+import { LoadingImage } from "@/components/shared/loading-image";
 
 /**
  * The classified image in a fixed 4:3 box, so the layout never jumps. A record
  * marked sensitive arrives with no image at all and gets a neutral box instead.
  */
 export function EvidenceImage({ image, alt }: { image: ClassificationRecord["image"]; alt: string }) {
-  const { withheld } = RESULTS_COPY.result;
+  const { withheld, imageLoading: loading, imageUnavailable: unavailable } = RESULTS_COPY.result;
 
   if (!image) {
     return (
@@ -20,16 +21,17 @@ export function EvidenceImage({ image, alt }: { image: ClassificationRecord["ima
   }
 
   return (
-    <div className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden border border-border bg-secondary">
-      {/* A plain <img>: the bytes come from the backend's own /api/images route, not the Next.js image optimiser. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+    <div className="relative aspect-[4/3] w-full overflow-hidden border border-border bg-secondary">
+      {/* The bytes come from the backend's own /api/images route, which can be slow on a cold start: LoadingImage covers the wait. */}
+      <LoadingImage
         src={image.url}
         alt={alt}
         width={image.width}
         height={image.height}
         decoding="async"
-        className="h-full w-full object-contain"
+        loadingLabel={loading}
+        errorLabel={unavailable}
+        className="absolute inset-0 size-full object-contain"
       />
     </div>
   );
