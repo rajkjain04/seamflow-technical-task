@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: RESULTS_COPY.audit.title, description
 
 type Props = { searchParams: Promise<{ [key: string]: string | string[] | undefined }> };
 
-const PAGE_SIZE = 25;
+const PAGE_SIZE = 10;
 const BUTTON =
   "inline-flex h-10 items-center gap-2 bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-strong";
 
