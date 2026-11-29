@@ -30,7 +30,8 @@ type Scenario = {
   subject: string;
   /** Already formatted, such as "4.0 s". */
   time: string;
-  criteria: Record<CriterionKey, { met: boolean; evidence: string }>;
+  /** Whether each criterion is met. The evidence behind it is on the result page, not in this panel. */
+  criteria: Record<CriterionKey, boolean>;
 };
 /** A set of results to loop through: the built-in examples, or real records from the API. */
 type Deck = { kind: "example" | "live"; scenarios: readonly Scenario[] };
@@ -56,7 +57,12 @@ const toScenario = (record: ShowcaseRecord): Scenario => ({
   verdict: record.verdict,
   subject: record.subject,
   time: formatLatency(record.latency_ms),
-  criteria: record.criteria,
+  criteria: {
+    real_food: record.criteria.real_food.met,
+    sausage: record.criteria.sausage.met,
+    split_bun: record.criteria.split_bun.met,
+    assembled: record.criteria.assembled.met,
+  },
 });
 
 /** The first real result whose image has not failed, and whether that image is ready to show. */
@@ -139,8 +145,8 @@ const reveal = (shown: boolean) =>
  *   hidden without JavaScript or for people who turn motion off.
  * - A result is only shown once its image has loaded, one image ahead of the
  *   loop, so the frame is never empty and nothing is fetched that is not shown.
- * - Every element keeps its space while hidden and long text is cut to one
- *   line, so the panel never changes height.
+ * - Every element keeps its space while hidden and a long subject is cut to
+ *   one line, so the panel never changes height.
  * - The loop stops off-screen and can be paused (WCAG 2.2.2).
  */
 export function ScanDemo() {
@@ -213,7 +219,7 @@ export function ScanDemo() {
   const labels = demo[deck.kind];
   const scanning = step === 1;
   const status = step === 0 ? demo.status.received : scanning ? demo.status.assessing : demo.status.complete;
-  const metCount = (s: Scenario) => CRITERIA.filter((key) => s.criteria[key].met).length;
+  const metCount = (s: Scenario) => CRITERIA.filter((key) => s.criteria[key]).length;
   const summary = [
     labels.summaryLead,
     ...deck.scenarios
@@ -228,7 +234,7 @@ export function ScanDemo() {
     <figure
       ref={ref}
       aria-label={labels.ariaLabel}
-      // min-w-0: a long subject or evidence line is cut short, never allowed to widen the panel or the page.
+      // min-w-0: a long subject is cut short, never allowed to widen the panel or the page.
       className="min-w-0 border border-border bg-card text-card-foreground"
     >
       {/* Fixed height: the pause button is added after hydration and must not move anything. */}
@@ -295,14 +301,15 @@ export function ScanDemo() {
 
         <ul className="border-t border-border">
           {CRITERIA.map((key, i) => {
-            const met = scenario.criteria[key].met;
+            const met = scenario.criteria[key];
             const done = step >= 3 + i;
             const Icon = met ? Check : X;
             return (
               // The checklist is always on screen; each row fills in when its criterion is assessed.
+              // Label and result only: the evidence sentence would not fit on one line here.
               <li
                 key={key}
-                className="grid grid-cols-[1rem_5.5rem_minmax(0,1fr)_auto] items-center gap-x-3 border-b border-border px-5 py-2.5 last:border-b-0"
+                className="grid grid-cols-[1rem_minmax(0,1fr)_auto] items-center gap-x-3 border-b border-border px-5 py-3 last:border-b-0"
               >
                 <span className="relative size-4">
                   <span
@@ -319,7 +326,6 @@ export function ScanDemo() {
                 <p className={cn("text-sm font-medium transition-colors duration-300", !done && "text-muted-foreground")}>
                   {COPY.criteria[key].label}
                 </p>
-                <p className={cn("truncate text-sm text-muted-foreground", reveal(done))}>{scenario.criteria[key].evidence}</p>
                 <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                   {done ? (met ? COPY.criteria.met : COPY.criteria.notMet) : demo.status.pending}
                 </p>
