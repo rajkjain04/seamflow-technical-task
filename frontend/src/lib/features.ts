@@ -4,9 +4,9 @@
  */
 export const FEATURES = {
   /** Uploads reach the classifier and return a result. */
-  classify: false,
+  classify: true,
   /** One-click sample images on the classify page. */
-  samples: false,
+  samples: true,
   /** The /audit page and its nav link. */
   auditLog: true,
 } as const;
