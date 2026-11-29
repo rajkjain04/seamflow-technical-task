@@ -29,13 +29,12 @@ export const COPY = {
   landing: {
     eyebrow: "Hot Dog Verification Platform",
     h1: "Is it a hot dog? A definitive answer, with the evidence.",
-    subhead:
-      "Upload any image. HOTDOG assesses it against a written four-point standard and returns one of two results: Hot Dog or Not Hot Dog. Every result is explained and stored.",
+    subhead: "Upload any image. A written standard decides: Hot Dog or Not Hot Dog.",
     cta: {
       primary: "Classify an image",
       auditLog: "View the audit log",
       note: "No sign-up.",
-      noteWithSamples: "No sign-up. Try a sample image in one click.",
+      noteWithSamples: "No sign-up. Try a sample.",
     },
     results: {
       eyebrow: "Two possible results",
@@ -43,24 +42,12 @@ export const COPY = {
     },
     howItWorks: {
       eyebrow: "How it works",
-      heading: "From image to verdict in four steps",
+      heading: "From image to verdict",
       steps: [
-        { n: "01", title: "Upload", body: "Drop in an image, browse for one or pick a sample. JPEG, PNG or WebP." },
-        {
-          n: "02",
-          title: "Assess",
-          body: "A vision model checks the image against the four criteria of the Hot Dog Standard and reports what it sees in a fixed schema.",
-        },
-        {
-          n: "03",
-          title: "Decide",
-          body: "Code applies the rule, not the model. All four criteria met is Hot Dog. Anything else is Not Hot Dog.",
-        },
-        {
-          n: "04",
-          title: "Record",
-          body: "The verdict, the evidence, the model and the versions are stored at a permanent link.",
-        },
+        { n: "01", title: "Upload", body: "Drop, browse or pick a sample." },
+        { n: "02", title: "Assess", body: "A vision model reports what it sees." },
+        { n: "03", title: "Decide", body: "Code applies the rule, not the model." },
+        { n: "04", title: "Record", body: "Stored at a permanent link." },
       ],
     },
     capabilities: {
@@ -87,14 +74,13 @@ export const COPY = {
     },
     finalCta: {
       heading: "Put an image to the test.",
-      body: "Upload it, get the verdict, read the evidence. It takes seconds and no sign-up.",
+      body: "It takes seconds. No sign-up.",
     },
   },
 
   footer: {
     legal:
       "HOTDOG is a demonstration product, not a commercial service. Results are AI-generated. The name and \"Hot Dog / Not Hot Dog\" are a nod to HBO's Silicon Valley. HOTDOG is not affiliated with HBO.",
-    build: "Build",
   },
 
   demoBanner:

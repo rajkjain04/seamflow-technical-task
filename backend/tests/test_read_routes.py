@@ -111,31 +111,60 @@ def test_get_one_returns_the_record(client: TestClient, monkeypatch: pytest.Monk
     assert malformed.json()["error"]["code"] == "BAD_REQUEST"
 
 
-def test_list_pages_newest_first_with_a_cursor(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    rows = [row(minutes_ago=m) for m in (0, 1, 2)]
+def fake_list_page(rows: list[dict[str, Any]], seen: dict[str, Any]):
+    """Stands in for `records.list_page`: slices `rows` the way LIMIT/OFFSET would."""
+
+    async def list_page(page: int, page_size: int) -> tuple[list[dict[str, Any]], int]:
+        seen.update(page=page, page_size=page_size)
+        start = (page - 1) * page_size
+        return [r | {"total_count": len(rows)} for r in rows[start : start + page_size]], len(rows)
+
+    return list_page
+
+
+def test_list_returns_numbered_pages(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    rows = [row(minutes_ago=m) for m in range(5)]
     seen: dict[str, Any] = {}
+    monkeypatch.setattr(records, "list_page", fake_list_page(rows, seen))
 
-    async def list_classifications(limit: int = 25, before: datetime | None = None) -> list[dict[str, Any]]:
-        seen.update(limit=limit, before=before)
-        return rows[:limit]
+    first = client.get("/api/classifications", params={"page_size": 2}).json()
+    assert seen == {"page": 1, "page_size": 2}  # page defaults to 1
+    assert [item["id"] for item in first["items"]] == [str(r["id"]) for r in rows[:2]]
+    assert {k: first[k] for k in ("page", "page_size", "total", "total_pages")} == {
+        "page": 1,
+        "page_size": 2,
+        "total": 5,
+        "total_pages": 3,  # 5 records in pages of 2: 2 + 2 + 1
+    }
+    assert set(first["items"][0]) == DTO_KEYS  # the window column never reaches the client
 
-    monkeypatch.setattr(records, "list_classifications", list_classifications)
+    last = client.get("/api/classifications", params={"page": 3, "page_size": 2}).json()
+    assert [item["id"] for item in last["items"]] == [str(rows[4]["id"])]
+    assert last["page"] == 3
 
-    full = client.get("/api/classifications", params={"limit": 2}).json()
-    assert [item["id"] for item in full["items"]] == [str(r["id"]) for r in rows[:2]]
-    assert full["next_before"] == rows[1]["created_at"].isoformat()  # a full page: there may be more
+    past_the_end = client.get("/api/classifications", params={"page": 4, "page_size": 2}).json()
+    assert past_the_end["items"] == []
+    assert past_the_end["total"] == 5  # still known, so the page can send the reader back
 
-    client.get("/api/classifications", params={"limit": 2, "before": full["next_before"]})
-    assert seen["before"] == rows[1]["created_at"]
+    default = client.get("/api/classifications").json()
+    assert seen == {"page": 1, "page_size": 25}
+    assert (default["total_pages"], len(default["items"])) == (1, 5)
 
-    short = client.get("/api/classifications").json()  # default limit 25, three rows: the last page
-    assert seen["limit"] == 25
-    assert len(short["items"]) == 3
-    assert short["next_before"] is None
 
-    assert client.get("/api/classifications", params={"limit": 0}).status_code == 400
-    assert client.get("/api/classifications", params={"limit": 101}).status_code == 400
-    assert client.get("/api/classifications", params={"before": "yesterday"}).status_code == 400
+def test_an_empty_log_has_no_pages(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(records, "list_page", fake_list_page([], {}))
+    body = client.get("/api/classifications").json()
+    assert (body["items"], body["total"], body["total_pages"]) == ([], 0, 0)
+
+
+@pytest.mark.parametrize(
+    "params",
+    [{"page": 0}, {"page": 100_001}, {"page": "two"}, {"page_size": 0}, {"page_size": 101}],
+)
+def test_list_rejects_out_of_range_paging(client: TestClient, params: dict[str, Any]) -> None:
+    res = client.get("/api/classifications", params=params)
+    assert res.status_code == 400
+    assert res.json()["error"]["code"] == "BAD_REQUEST"
 
 
 def test_showcase_returns_sample_records_as_public_dtos(

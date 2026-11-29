@@ -118,6 +118,41 @@
   }
 }
 
+/*
+ * The typed headline (components/landing/typed-headline.tsx). Every character is
+ * in the page from the first paint and only hidden until its turn (`--at`), so
+ * the lines are laid out once and never re-wrap. The caret is each character's
+ * ::after, shown for as long as that character is the newest (`--hold`).
+ * With reduced motion none of this applies and the headline is simply there.
+ */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .typed-char {
+      animation: typed-char 1ms step-end var(--at) backwards;
+    }
+    /*
+     * The caret is an empty inline box: its shadow is the bar and its font size
+     * sets the bar's height. An absolutely positioned bar would be simpler, but
+     * it splits the text into separate runs and the letters lose their kerning.
+     */
+    .typed-char::after {
+      content: "";
+      font-size: 0.8em;
+      box-shadow: 0.08em 0 0 max(1px, 0.03em) var(--brand);
+      visibility: hidden;
+      animation: typed-caret var(--hold) var(--at);
+    }
+  }
+}
+
+@keyframes typed-char {
+  from { visibility: hidden; }
+}
+
+@keyframes typed-caret {
+  from, to { visibility: visible; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -125,5 +160,28 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+ * Scroll reveal (components/landing/reveal-on-scroll.tsx). Markup only marks a
+ * block with `data-reveal`, which hides nothing: the server render, a page
+ * without JavaScript, print and reduced motion all show everything. The observer
+ * sets "pending" on blocks still below the fold and "shown" as each scrolls in.
+ * In the components layer so a utility on the same element wins; do not put
+ * `data-reveal` on an element that has its own transition, wrap it instead.
+ */
+@layer components {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    [data-reveal="pending"] {
+      opacity: 0;
+      translate: 0 1rem;
+    }
+    [data-reveal="shown"] {
+      transition:
+        opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
+        translate 600ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: calc(var(--reveal-order, 0) * 70ms);
+    }
   }
 }

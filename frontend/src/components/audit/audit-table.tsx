@@ -74,7 +74,6 @@ export function AuditTable({ items }: { items: ClassificationRecord[] }) {
               </td>
               <td className="max-w-xs px-4 py-3">{item.subject}</td>
               <td className="px-4 py-3">{confidence[item.confidence]}</td>
-              <td className="px-4 py-3 font-mono text-xs">{item.model}</td>
               <td className="px-4 py-3 font-mono text-xs tabular-nums whitespace-nowrap">
                 <time dateTime={item.created_at}>{formatIsoUtc(item.created_at)}</time>
               </td>
@@ -98,7 +97,7 @@ export function AuditTable({ items }: { items: ClassificationRecord[] }) {
                 </span>
                 <span className="mt-2 block text-sm font-medium">{item.subject}</span>
                 <span className="mt-1 block text-xs text-muted-foreground">
-                  {RESULTS_COPY.result.confidence}: {confidence[item.confidence]} · <span className="font-mono">{item.model}</span>
+                  {RESULTS_COPY.result.confidence}: {confidence[item.confidence]}
                 </span>
                 <time dateTime={item.created_at} className="mt-1 block font-mono text-xs tabular-nums text-muted-foreground">
                   {formatIsoUtc(item.created_at)}
