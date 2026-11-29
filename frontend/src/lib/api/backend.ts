@@ -97,7 +97,14 @@ export const ClassificationSchema = z.object({
 export type ClassificationRecord = z.infer<typeof ClassificationSchema>;
 export type CriterionKey = keyof ClassificationRecord["criteria"];
 
-const PageSchema = z.object({ items: z.array(ClassificationSchema), next_before: z.string().nullable() });
+/** One numbered page of the audit log. `total_pages` is 0 when there are no records. */
+const PageSchema = z.object({
+  items: z.array(ClassificationSchema),
+  page: z.number().int(),
+  page_size: z.number().int(),
+  total: z.number().int(),
+  total_pages: z.number().int(),
+});
 export type ClassificationPage = z.infer<typeof PageSchema>;
 
 const StatsSchema = z.object({
@@ -148,11 +155,14 @@ export async function getClassification(id: string): Promise<RecordResult> {
   return { kind: "unavailable" };
 }
 
-/** `GET /api/classifications`, newest first. Pass the previous page's `next_before` as `before`. */
-export async function listClassifications(opts: { limit?: number; before?: string } = {}): Promise<PageResult> {
+/** The backend rejects a higher page number (400), so callers clamp to this first. */
+export const MAX_AUDIT_PAGE = 100_000;
+
+/** `GET /api/classifications`: one numbered page, newest first. A page past the last one has no items. */
+export async function listClassifications(opts: { page?: number; pageSize?: number } = {}): Promise<PageResult> {
   const url = backendUrl("/api/classifications");
-  url.searchParams.set("limit", String(opts.limit ?? 25));
-  if (opts.before) url.searchParams.set("before", opts.before);
+  url.searchParams.set("page", String(opts.page ?? 1));
+  url.searchParams.set("page_size", String(opts.pageSize ?? 25));
   const res = await readJson("backend.listClassifications", url, PageSchema);
   return res?.data ? { kind: "ok", page: res.data } : { kind: "unavailable" };
 }

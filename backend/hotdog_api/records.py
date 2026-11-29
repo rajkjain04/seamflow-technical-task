@@ -1,7 +1,6 @@
 """Reading and writing classification records. All SQL for classifications lives here."""
 
 from dataclasses import dataclass
-from datetime import datetime
 from typing import Any
 from uuid import UUID
 
@@ -60,16 +59,26 @@ async def get_classification(record_id: UUID) -> dict[str, Any] | None:
         return await cur.fetchone()
 
 
-async def list_classifications(limit: int = 25, before: datetime | None = None) -> list[dict[str, Any]]:
-    """Newest first. `before` is the `created_at` of the last row of the previous page."""
+async def list_page(page: int, page_size: int) -> tuple[list[dict[str, Any]], int]:
+    """One page of records, newest first, and the total number of records.
+
+    `count(*) OVER ()` is evaluated before LIMIT and OFFSET, so the rows and the total come from one
+    statement and one snapshot: they always agree. `id` breaks ties between records created in the same
+    instant, so the order is total and no record is skipped or repeated across pages.
+    """
+    page_size = min(max(page_size, 1), 100)
     query = (
-        "SELECT * FROM classifications "
-        "WHERE %(before)s::timestamptz IS NULL OR created_at < %(before)s::timestamptz "
-        "ORDER BY created_at DESC LIMIT %(limit)s"
+        "SELECT *, count(*) OVER () AS total_count FROM classifications "
+        "ORDER BY created_at DESC, id DESC LIMIT %(limit)s OFFSET %(offset)s"
     )
+    params = {"limit": page_size, "offset": (max(page, 1) - 1) * page_size}
     async with connect() as conn:
-        cur = await conn.execute(query, {"before": before, "limit": min(max(limit, 1), 100)})
-        return await cur.fetchall()
+        rows = await (await conn.execute(query, params)).fetchall()
+        if rows:
+            return rows, rows[0]["total_count"]
+        # Past the last page there is no row to carry the total, so count separately.
+        row = await (await conn.execute("SELECT count(*) AS total FROM classifications")).fetchone()
+        return [], row["total"] if row else 0
 
 
 async def list_showcase(limit: int = 6) -> list[dict[str, Any]]:

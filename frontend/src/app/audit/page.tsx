@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { ArrowRight, RotateCw, X } from "lucide-react";
-import { getStats, listClassifications } from "@/lib/api/backend";
+import { RotateCw, X } from "lucide-react";
+import { getStats, listClassifications, MAX_AUDIT_PAGE } from "@/lib/api/backend";
 import { RESULTS_COPY } from "@/lib/copy.results";
+import { auditPageHref } from "@/lib/pagination";
 import { AuditTable } from "@/components/audit/audit-table";
+import { Pagination } from "@/components/audit/pagination";
 import { StatTiles } from "@/components/audit/stat-tiles";
-import { formatIsoUtc } from "@/components/result/record-format";
 
 export const metadata: Metadata = { title: RESULTS_COPY.audit.title, description: RESULTS_COPY.audit.body };
 
@@ -15,19 +17,26 @@ type Props = { searchParams: Promise<{ [key: string]: string | string[] | undefi
 const PAGE_SIZE = 25;
 const BUTTON =
   "inline-flex h-10 items-center gap-2 bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-strong";
-const QUIET_BUTTON =
-  "inline-flex h-10 items-center gap-2 border border-input px-4 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-strong";
 
-/** Only a value that parses as a date is passed on: anything else means the first page. */
-function readBefore(value: string | string[] | undefined): string | undefined {
+/** `?page=`: absent means 1; a whole number from 1 to the backend's maximum is used; anything else is `null`. */
+function readPage(value: string | string[] | undefined): number | null {
   const raw = Array.isArray(value) ? value[0] : value;
-  return raw && !Number.isNaN(new Date(raw).getTime()) ? raw : undefined;
+  if (raw === undefined) return 1;
+  if (!/^[1-9][0-9]{0,5}$/.test(raw)) return null; // no signs, decimals, exponents or leading zeros
+  const page = Number(raw);
+  return page <= MAX_AUDIT_PAGE ? page : null;
 }
 
 export default async function AuditPage({ searchParams }: Props) {
   await connection(); // per request: never prerendered, never cached
-  const before = readBefore((await searchParams).before);
-  const [list, stats] = await Promise.all([listClassifications({ limit: PAGE_SIZE, before }), getStats()]);
+  const page = readPage((await searchParams).page);
+  if (page === null) redirect(auditPageHref(1));
+
+  const [list, stats] = await Promise.all([listClassifications({ page, pageSize: PAGE_SIZE }), getStats()]);
+
+  // Past the last page (an old link, or a hand-typed number): go to the last page that exists.
+  if (list.kind === "ok" && page > Math.max(list.page.total_pages, 1)) redirect(auditPageHref(list.page.total_pages));
+
   const copy = RESULTS_COPY.audit;
 
   return (
@@ -52,7 +61,7 @@ export default async function AuditPage({ searchParams }: Props) {
                 <p className="mt-2 text-sm text-muted-foreground">{copy.unavailable.body}</p>
               </div>
               {/* A plain link, so the retry is a full request and not a cached client transition. */}
-              <a href="/audit" className={`${BUTTON} mt-6`}>
+              <a href={auditPageHref(page)} className={`${BUTTON} mt-6`}>
                 <RotateCw aria-hidden="true" className="size-4" strokeWidth={2} />
                 {copy.unavailable.action}
               </a>
@@ -61,50 +70,22 @@ export default async function AuditPage({ searchParams }: Props) {
             <div className="border border-dashed border-input px-6 py-14 text-center">
               <p className="text-xl font-medium">{copy.empty.heading}</p>
               <p className="mt-2 text-base text-muted-foreground">{copy.empty.body}</p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <div className="mt-6 flex justify-center">
                 <Link href="/classify" className={BUTTON}>
                   {copy.empty.action}
                 </Link>
-                {before ? (
-                  <Link href="/audit" className={QUIET_BUTTON}>
-                    {copy.newest}
-                  </Link>
-                ) : null}
               </div>
             </div>
           ) : (
             <>
-              {before ? (
-                <p className="mb-4 text-sm text-muted-foreground">
-                  {copy.viewing}{" "}
-                  <time dateTime={before} className="font-mono tabular-nums">
-                    {formatIsoUtc(before)}
-                  </time>
-                  .
-                </p>
-              ) : null}
               <AuditTable items={list.page.items} />
-              {before || list.page.next_before ? (
-                <nav aria-label={copy.title} className="mt-6 flex flex-wrap items-center justify-between gap-3">
-                  {before ? (
-                    <Link href="/audit" className={QUIET_BUTTON}>
-                      {copy.newest}
-                    </Link>
-                  ) : (
-                    <span />
-                  )}
-                  {list.page.next_before ? (
-                    <Link
-                      href={`/audit?before=${encodeURIComponent(list.page.next_before)}`}
-                      className={QUIET_BUTTON}
-                      rel="next"
-                    >
-                      {copy.older}
-                      <ArrowRight aria-hidden="true" className="size-4" strokeWidth={2} />
-                    </Link>
-                  ) : null}
-                </nav>
-              ) : null}
+              <Pagination
+                page={page}
+                pageSize={list.page.page_size}
+                total={list.page.total}
+                totalPages={list.page.total_pages}
+                shown={list.page.items.length}
+              />
             </>
           )}
         </div>
