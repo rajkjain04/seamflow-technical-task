@@ -118,6 +118,41 @@
   }
 }
 
+/*
+ * The typed headline (components/landing/typed-headline.tsx). Every character is
+ * in the page from the first paint and only hidden until its turn (`--at`), so
+ * the lines are laid out once and never re-wrap. The caret is each character's
+ * ::after, shown for as long as that character is the newest (`--hold`).
+ * With reduced motion none of this applies and the headline is simply there.
+ */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .typed-char {
+      animation: typed-char 1ms step-end var(--at) backwards;
+    }
+    /*
+     * The caret is an empty inline box: its shadow is the bar and its font size
+     * sets the bar's height. An absolutely positioned bar would be simpler, but
+     * it splits the text into separate runs and the letters lose their kerning.
+     */
+    .typed-char::after {
+      content: "";
+      font-size: 0.8em;
+      box-shadow: 0.08em 0 0 max(1px, 0.03em) var(--brand);
+      visibility: hidden;
+      animation: typed-caret var(--hold) var(--at);
+    }
+  }
+}
+
+@keyframes typed-char {
+  from { visibility: hidden; }
+}
+
+@keyframes typed-caret {
+  from, to { visibility: visible; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

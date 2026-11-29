@@ -3,10 +3,12 @@ import { LANDING } from "@/lib/copy.landing";
 import { FEATURES } from "@/lib/features";
 import { Container, Eyebrow, PrimaryLink, TextLink } from "@/components/landing/primitives";
 import { ScanDemo } from "@/components/landing/scan-demo";
+import { TypedHeadline, typeOut } from "@/components/landing/typed-headline";
 
 /** Dark, full-height band: the claim, the two actions, the product, then four facts. */
 export function Hero() {
   const { landing } = COPY;
+  const typing = typeOut(LANDING.hero.h1Lines);
 
   return (
     <section
@@ -16,17 +18,18 @@ export function Hero() {
       <Container className="grid flex-1 items-center gap-12 py-14 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:py-14">
         <div>
           <Eyebrow>{landing.eyebrow}</Eyebrow>
-          <h1
+          <TypedHeadline
             id="hero-heading"
+            typing={typing}
             className="mt-6 max-w-3xl text-balance text-4xl font-medium leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl"
+          />
+          {/* Holds its space from the start and fades in once the headline has been typed. */}
+          <p
+            style={{ animationDelay: `${typing.doneAt}ms` }}
+            className="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground animate-in fade-in slide-in-from-bottom-1 duration-500 ease-out fill-mode-both motion-reduce:animate-none"
           >
-            {LANDING.hero.h1Lines.map((line) => (
-              <span key={line} className="block">
-                {line}
-              </span>
-            ))}
-          </h1>
-          <p className="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">{landing.subhead}</p>
+            {landing.subhead}
+          </p>
           <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-2">
             <PrimaryLink href="/classify">{landing.cta.primary}</PrimaryLink>
             <TextLink href="#how">{LANDING.hero.secondary}</TextLink>
