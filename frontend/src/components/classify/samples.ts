@@ -2,13 +2,17 @@ import { CLASSIFY_COPY } from "@/lib/copy.classify";
 
 export type SampleSlug = keyof typeof CLASSIFY_COPY.samples.items;
 
-/** The six tiles, in display order. Files live in `public/samples/`; see ATTRIBUTION.md there. */
+/**
+ * The six tiles, in display order: three that are hot dogs and three that are
+ * not, alternating. Files live in `public/samples/`; see ATTRIBUTION.md there.
+ * The backend recognises these exact files, so do not re-encode them.
+ */
 export const SAMPLE_SLUGS: readonly SampleSlug[] = [
   "hotdog-classic",
   "corn-dog",
+  "hotdog-chili",
   "pizza",
-  "multi-dish",
-  "hotdog-illustration",
+  "hotdog-loaded",
   "shoe",
 ];
 

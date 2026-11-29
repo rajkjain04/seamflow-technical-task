@@ -6,7 +6,7 @@
 set -euo pipefail
 BASE=${BASE:-https://hot-dog-audit.vercel.app}
 DIR=${DIR:-frontend/public/samples}
-if [[ $# -gt 0 ]]; then slugs=("$@"); else slugs=(hotdog-classic corn-dog pizza multi-dish hotdog-illustration shoe); fi
+if [[ $# -gt 0 ]]; then slugs=("$@"); else slugs=(hotdog-classic corn-dog hotdog-chili pizza hotdog-loaded shoe); fi
 
 for s in "${slugs[@]}"; do
   [[ -f $DIR/$s.jpg ]] || { echo "FAIL $s: $DIR/$s.jpg not found"; continue; }

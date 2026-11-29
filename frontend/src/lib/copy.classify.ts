@@ -53,9 +53,9 @@ export const CLASSIFY_COPY = {
     items: {
       "hotdog-classic": { label: "Hot dog", alt: "A hot dog in a bun with mustard" },
       "corn-dog": { label: "Corn dog", alt: "A corn dog on a stick" },
+      "hotdog-chili": { label: "Chilli dog", alt: "Two hot dogs topped with chilli and cheese" },
       pizza: { label: "Pizza", alt: "A margherita pizza" },
-      "multi-dish": { label: "Ramen and sushi", alt: "A table with ramen, sushi and tempura" },
-      "hotdog-illustration": { label: "Illustration", alt: "A drawing of a hot dog" },
+      "hotdog-loaded": { label: "Loaded hot dog", alt: "A hot dog topped with mashed potato and crispy onions" },
       shoe: { label: "Trainer", alt: "A running shoe" },
     },
   },

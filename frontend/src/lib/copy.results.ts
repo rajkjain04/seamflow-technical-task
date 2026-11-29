@@ -19,7 +19,6 @@ export const RESULTS_COPY = {
       heading: "Record details",
       id: "Record",
       classified: "Classified (UTC)",
-      model: "Model",
       latency: "Time to verdict",
       fingerprint: "Image fingerprint (SHA-256)",
       dimensions: "Image size",
