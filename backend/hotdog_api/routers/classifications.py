@@ -1,7 +1,6 @@
 """Read side: one record, the audit log page, the landing-page showcase and the counts."""
 
 import uuid
-from datetime import datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Query, Response
@@ -20,14 +19,23 @@ async def get_one(record_id: uuid.UUID) -> dict[str, Any]:  # a malformed id is 
     return records.to_dto(row)
 
 
+MAX_PAGE = 100_000  # keeps OFFSET far inside bigint; a page past the last one is simply empty
+
+
 @router.get("/classifications")
 async def list_many(
-    limit: Annotated[int, Query(ge=1, le=100)] = 25, before: datetime | None = None
+    page: Annotated[int, Query(ge=1, le=MAX_PAGE)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 25,
 ) -> dict[str, Any]:
-    """Keyset pagination, newest first: pass the previous page's `next_before` as `before`."""
-    rows = await records.list_classifications(limit=limit, before=before)
-    next_before = rows[-1]["created_at"].isoformat() if len(rows) == limit else None
-    return {"items": [records.to_dto(row) for row in rows], "next_before": next_before}
+    """Numbered pages, newest first. `total_pages` is 0 when there are no records."""
+    rows, total = await records.list_page(page=page, page_size=page_size)
+    return {
+        "items": [records.to_dto(row) for row in rows],
+        "page": page,
+        "page_size": page_size,
+        "total": total,
+        "total_pages": -(-total // page_size),  # ceiling division
+    }
 
 
 @router.get("/showcase")
