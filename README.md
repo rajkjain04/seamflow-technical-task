@@ -57,8 +57,14 @@ Upload an image, get a definitive answer: **Hot Dog** or **Not Hot Dog**, with t
 | **Server re-encodes every upload** | Magic-byte check, size cap, strip EXIF/GPS. The stored bytes are the bytes the model saw. |
 | **Timeouts + one fallback model** | Opus 5.5 primary, Sonnet 5.5 fallback, hard timeouts. Errors are typed (`MODEL_TIMEOUT`, `RATE_LIMITED`, …), never turned into a verdict. |
 | **Per-IP rate limit + global daily budget** | Public, login-free URL that spends model credit. Counters live in Postgres, no extra service. |
-| **No login** | Reviewer path must be zero-friction. Uploads are disclosed as public. |
+| **No login** | Reviewer path must be zero-friction. Images are stored privately, but anyone with a result link can see that result and its image; the upload page says so. |
 | **One Vercel project, two services** | One deploy and one set of secrets; Python where the AI logic lives, Next.js for the UI. |
+
+## Known limitations
+
+- **Edge cases are policy, not fact.** Corn dogs, bratwurst, sausage without a bun, cartoon or toy hot dogs: the four criteria decide, and some people will disagree with a given call.
+- **One model call per image.** Accuracy is measured on a small labelled set, not a benchmark.
+- **No auth.** Rate limit and daily budget protect cost; nothing stops a determined user from viewing a result link they were given.
 
 ## Out of scope (what a real product needs next)
 
@@ -80,9 +86,20 @@ Upload an image, get a definitive answer: **Hot Dog** or **Not Hot Dog**, with t
 
 Copy `.env.example` to `.env.local` at the repo root.
 
+In two terminals:
+
 ```bash
-cd backend  && uv sync && uv run uvicorn main:app --reload --port 8000
-cd frontend && npm install && npm run dev   # http://localhost:3000, proxies /api/* in dev
+# terminal 1: API on :8000
+cd backend && uv sync && uv run uvicorn main:app --reload --port 8000
+
+# terminal 2: UI on http://localhost:3000 (proxies /api/* to :8000)
+cd frontend && npm install && npm run dev
 ```
 
 Push to `main` deploys production; other branches get previews.
+
+## Tests
+
+```bash
+cd backend && uv run pytest
+```
