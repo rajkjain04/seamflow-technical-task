@@ -1,0 +1,44 @@
+/*
+ * The scan over the evidence photo (evidence-photo.tsx). LoadingImage marks the
+ * photo `data-image-state="loaded"` once it is on screen, and that starts one
+ * pass. Until then, and with reduced motion or in print, nothing is laid over
+ * the photo.
+ *
+ * A plain stylesheet with prefixed class names, not a CSS Module: the Turbopack
+ * rule in next.config.ts hands every .css file to Tailwind as plain CSS, and a
+ * .module.css comes back with no class names.
+ */
+.evidence-scan {
+  border-bottom: 2px solid var(--brand);
+  background: linear-gradient(to bottom, transparent calc(100% - 4rem), color-mix(in oklab, var(--brand) 25%, transparent));
+}
+
+.evidence-scan,
+.evidence-ticks {
+  opacity: 0;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* One pass, top to bottom. The delay lets the photo's own fade get out of the way first. */
+  .evidence-frame:has(img[data-image-state="loaded"]) .evidence-scan {
+    animation: evidence-scan-pass 900ms cubic-bezier(0.65, 0, 0.35, 1) 250ms both;
+  }
+  .evidence-frame:has(img[data-image-state="loaded"]) .evidence-ticks {
+    animation: evidence-ticks 1150ms linear 150ms both;
+  }
+}
+
+/*
+ * The overlay is as tall as the frame and the line is its bottom edge, so
+ * -100% to 0 carries the line from the frame's top edge to its bottom edge.
+ */
+@keyframes evidence-scan-pass {
+  from { opacity: 1; transform: translateY(-100%); }
+  85% { opacity: 1; }
+  to { opacity: 0; transform: translateY(0); }
+}
+
+@keyframes evidence-ticks {
+  from, to { opacity: 0; }
+  15%, 80% { opacity: 1; }
+}

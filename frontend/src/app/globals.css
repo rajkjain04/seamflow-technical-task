@@ -193,6 +193,7 @@
     [data-anim="draw"] { animation-name: anim-draw; stroke-dasharray: 1; }
 
     /* Important, so an armed element stays hidden whatever utilities it carries. */
+    [data-stage="armed"][data-anim],
     [data-stage="armed"] [data-anim] {
       animation: none !important;
       opacity: 0 !important;

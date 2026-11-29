@@ -123,17 +123,20 @@ export default async function ResultPage({ params }: Props) {
           <p data-anim="fade" style={seq(0, 500)} className="mt-4 text-sm text-muted-foreground">
             {copy.aiNotice}
           </p>
+          <div data-anim="rise" style={seq(0, 600)} className="mt-10 hidden md:block">
+            <Link href="/classify" className={BUTTON}>
+              {copy.again}
+            </Link>
+          </div>
         </Stage>
-
-        <div className="mt-10 hidden md:block">
-          <Link href="/classify" className={BUTTON}>
-            {copy.again}
-          </Link>
-        </div>
       </div>
 
-      {/* On a phone the next action stays within reach while the record is on screen. */}
-      <div className="sticky bottom-0 z-10 border-t border-border bg-background px-4 py-3 md:hidden">
+      {/* On a phone the next action stays within reach while the record is on screen. It arrives after the verdict has landed. */}
+      <div
+        data-anim="rise"
+        style={seq(0, 700)}
+        className="sticky bottom-0 z-10 border-t border-border bg-background px-4 py-3 md:hidden"
+      >
         <Link href="/classify" className={`${BUTTON} w-full justify-center`}>
           {copy.again}
         </Link>
