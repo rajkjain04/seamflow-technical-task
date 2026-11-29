@@ -120,7 +120,7 @@ export function ScanDemo() {
   const [paused, setPaused] = useState(false);
   const [live, setLive] = useState<Deck | null>(null);
   const [images, setImages] = useState<ImageStates>({ [EXAMPLES.scenarios[0].image]: "loaded" });
-  const [view, setView] = useState<View>({ deck: EXAMPLES, index: 0, step: LAST_STEP, waiting: false });
+  const [view, setView] = useState<View>({ deck: EXAMPLES, index: 0, step: 0, waiting: false });
   const requested = useRef(new Set<string>());
 
   const playing = inView && !paused && motionOk;
@@ -170,7 +170,7 @@ export function ScanDemo() {
   const pinned = live && liveEntry?.ready ? { deck: live, index: liveEntry.index } : { deck: EXAMPLES, index: 0 };
   const deck = reduced ? pinned.deck : view.deck;
   const scenario = deck.scenarios[reduced ? pinned.index : view.index];
-  const step = reduced ? LAST_STEP : view.step;
+  const step = motionOk ? view.step : LAST_STEP;
 
   const labels = demo[deck.kind];
   const scanning = step === 1;
@@ -189,6 +189,7 @@ export function ScanDemo() {
     <figure
       ref={ref}
       aria-label={labels.ariaLabel}
+      data-unstarted={reduced === null ? "" : undefined}
       className="min-w-0 border border-border bg-card text-card-foreground"
     >
       <div className="flex h-12 items-center justify-between gap-4 border-b border-border px-5 lg:h-10">
@@ -233,12 +234,15 @@ export function ScanDemo() {
               scanning ? "top-full opacity-100 transition-[top] duration-[1700ms] ease-in-out" : "top-0 opacity-0",
             )}
           />
-          <p className="absolute left-0 top-0 border-b border-r border-border bg-card py-1 pl-5 pr-3 font-mono text-[11px] uppercase tracking-wider text-foreground">
+          <p
+            data-outcome=""
+            className="absolute left-0 top-0 border-b border-r border-border bg-card py-1 pl-5 pr-3 font-mono text-[11px] uppercase tracking-wider text-foreground"
+          >
             {status}
           </p>
         </div>
 
-        <div className={cn("px-5 py-4 lg:py-3", reveal(step >= 2))}>
+        <div data-outcome="" className={cn("px-5 py-4 lg:py-3", reveal(step >= 2))}>
           <div className="flex items-end justify-between gap-4">
             <VerdictStamp verdict={scenario.verdict} size="lg" className="shrink-0" />
             <div className="shrink-0 text-right">
@@ -270,6 +274,7 @@ export function ScanDemo() {
                     )}
                   />
                   <Icon
+                    data-outcome=""
                     className={cn("absolute inset-0 size-4", met ? "text-brand" : "text-muted-foreground", reveal(done))}
                     strokeWidth={2.5}
                   />
@@ -277,7 +282,7 @@ export function ScanDemo() {
                 <p className={cn("text-sm font-medium transition-colors duration-300", !done && "text-muted-foreground")}>
                   {COPY.criteria[key].label}
                 </p>
-                <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                <p data-outcome="" className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                   {done ? (met ? COPY.criteria.met : COPY.criteria.notMet) : demo.status.pending}
                 </p>
               </li>

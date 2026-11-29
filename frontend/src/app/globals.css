@@ -158,6 +158,18 @@
   from, to { visibility: visible; }
 }
 
+@layer components {
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    [data-unstarted] [data-outcome] {
+      animation: await-start 3s;
+    }
+  }
+}
+
+@keyframes await-start {
+  from, to { opacity: 0; }
+}
+
 @property --i {
   syntax: "<number>";
   inherits: false;
