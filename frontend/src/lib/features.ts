@@ -8,5 +8,5 @@ export const FEATURES = {
   /** One-click sample images on the classify page. */
   samples: false,
   /** The /audit page and its nav link. */
-  auditLog: false,
+  auditLog: true,
 } as const;
