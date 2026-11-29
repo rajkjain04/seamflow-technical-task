@@ -238,7 +238,7 @@ export function ScanDemo() {
       className="min-w-0 border border-border bg-card text-card-foreground"
     >
       {/* Fixed height: the pause button is added after hydration and must not move anything. */}
-      <div className="flex h-12 items-center justify-between gap-4 border-b border-border px-5">
+      <div className="flex h-12 items-center justify-between gap-4 border-b border-border px-5 lg:h-10">
         <p className="flex items-center gap-3 text-xs uppercase tracking-wider text-muted-foreground">
           {labels.label}
           <span className="border border-border px-2 py-0.5 font-mono text-[11px]">{labels.tag}</span>
@@ -260,32 +260,44 @@ export function ScanDemo() {
       <p className="sr-only">{summary}</p>
 
       <div aria-hidden="true">
-        <div className="relative h-36 overflow-hidden border-b border-border bg-muted sm:h-40">
-          {stack.map((s) => (
-            // eslint-disable-next-line @next/next/no-img-element -- a sample thumbnail or a stored JPEG from the API; no optimiser needed
-            <img
-              key={s.image}
-              src={s.image}
-              alt=""
-              className={cn(
-                "absolute inset-0 size-full object-cover transition-opacity duration-500",
-                s === scenario ? "opacity-100" : "opacity-0",
-              )}
-            />
-          ))}
-          {/* Scan line: travels the height of the image once, only while assessing. */}
+        {/*
+          The whole photo, never a crop, centred on black with a 12px margin. Inside the
+          margin the frame is 3:2, the shape of most photos; the width is spelt out
+          because an auto width would shrink along with a capped height.
+          On a desktop the screen caps the height, so the hero still fits a laptop's
+          first screen. 41.25rem is everything else on that screen: the site header,
+          the hero's padding and facts, and the rest of this card (42.75rem below xl,
+          where the facts wrap to a third line). Change those and this changes too.
+        */}
+        <div className="relative box-content aspect-3/2 max-h-85 w-[calc(100%-1.5rem)] overflow-hidden border-b border-border bg-black p-3 lg:max-h-[calc(100svh-42.75rem)] lg:min-h-43.5 xl:max-h-[calc(100svh-41.25rem)]">
+          <div className="absolute inset-3">
+            {stack.map((s) => (
+              // eslint-disable-next-line @next/next/no-img-element -- a sample thumbnail or a stored JPEG from the API; no optimiser needed
+              <img
+                key={s.image}
+                src={s.image}
+                alt=""
+                className={cn(
+                  "absolute inset-0 size-full object-contain transition-opacity duration-500",
+                  s === scenario ? "opacity-100" : "opacity-0",
+                )}
+              />
+            ))}
+          </div>
+          {/* Scan line: travels the height of the frame once, only while assessing. */}
           <div
             className={cn(
               "absolute inset-x-0 h-12 -translate-y-full border-b-2 border-brand bg-linear-to-b from-transparent to-brand/25",
               scanning ? "top-full opacity-100 transition-[top] duration-[1700ms] ease-in-out" : "top-0 opacity-0",
             )}
           />
-          <p className="absolute left-3 top-3 bg-black/70 px-2 py-1 font-mono text-[11px] uppercase tracking-wider text-white">
+          {/* A tab on the frame's corner, not a chip on the photo: the photo's edge can fall anywhere beneath it. */}
+          <p className="absolute left-0 top-0 border-b border-r border-border bg-card py-1 pl-5 pr-3 font-mono text-[11px] uppercase tracking-wider text-foreground">
             {status}
           </p>
         </div>
 
-        <div className={cn("px-5 py-4", reveal(step >= 2))}>
+        <div className={cn("px-5 py-4 lg:py-3", reveal(step >= 2))}>
           <div className="flex items-end justify-between gap-4">
             <VerdictStamp verdict={scenario.verdict} size="lg" className="shrink-0" />
             <div className="shrink-0 text-right">
@@ -296,7 +308,7 @@ export function ScanDemo() {
               </p>
             </div>
           </div>
-          <p className="mt-3 truncate text-lg font-medium leading-snug">{scenario.subject}</p>
+          <p className="mt-3 truncate text-lg font-medium leading-snug lg:mt-2">{scenario.subject}</p>
         </div>
 
         <ul className="border-t border-border">
@@ -335,7 +347,7 @@ export function ScanDemo() {
         </ul>
       </div>
 
-      <figcaption className="flex items-center justify-between gap-4 border-t border-border px-5 py-2.5 text-xs text-muted-foreground">
+      <figcaption className="flex items-center justify-between gap-4 border-t border-border px-5 py-2.5 text-xs text-muted-foreground lg:py-2">
         <span className="truncate">{labels.note}</span>
         {deck.kind === "live" && FEATURES.auditLog && (
           <Link
