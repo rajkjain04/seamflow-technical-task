@@ -8,7 +8,20 @@
   opacity: 0;
 }
 
+.evidence-wait {
+  opacity: 0;
+  transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.evidence-frame:has(img[data-image-state="loading"]) .evidence-wait {
+  opacity: 1;
+  transition-duration: 300ms;
+}
+
 @media screen and (prefers-reduced-motion: no-preference) {
+  .evidence-frame img[data-image-state="loaded"][data-image-waited] {
+    animation: evidence-develop 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
   .evidence-frame:has(img[data-image-state="loaded"]) .evidence-scan {
     animation: evidence-scan-pass 900ms cubic-bezier(0.65, 0, 0.35, 1) 250ms both;
   }
@@ -21,6 +34,10 @@
   from { opacity: 1; transform: translateY(-100%); }
   85% { opacity: 1; }
   to { opacity: 0; transform: translateY(0); }
+}
+
+@keyframes evidence-develop {
+  from { opacity: 0; scale: 1.04; filter: blur(12px); }
 }
 
 @keyframes evidence-ticks {

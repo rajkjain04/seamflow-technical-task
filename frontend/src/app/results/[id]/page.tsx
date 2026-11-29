@@ -88,7 +88,7 @@ export default async function ResultPage({ params }: Props) {
 
         <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
           <div>
-            <EvidenceImage image={record.image} alt={record.description} />
+            <EvidenceImage image={record.image} thumb={record.thumb_b64} alt={record.description} />
             <Stage delay={RESULT_STAGE.image} className="mt-6">
               <h2 data-anim="rise" style={seq(2)} className="text-xs uppercase tracking-wider text-muted-foreground">
                 {copy.saw}
