@@ -57,7 +57,6 @@ export const RESULTS_COPY = {
       verdict: "Verdict",
       subject: "Identified as",
       confidence: "Confidence",
-      model: "Model",
       classified: "Classified (UTC)",
     },
     tiles: {
