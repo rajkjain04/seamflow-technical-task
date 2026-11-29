@@ -7,12 +7,13 @@ import { ArrowLeft, RotateCw, X } from "lucide-react";
 import { getClassification } from "@/lib/api/backend";
 import { COPY } from "@/lib/copy";
 import { RESULTS_COPY } from "@/lib/copy.results";
+import { RESULT_STAGE, seq } from "@/lib/motion";
+import { Assessment } from "@/components/result/assessment";
 import { CopyButton } from "@/components/result/copy-button";
-import { CriteriaTable } from "@/components/result/criteria-table";
 import { EvidenceImage } from "@/components/result/evidence-image";
 import { RecordDetails } from "@/components/result/record-details";
-import { recordHandle } from "@/components/result/record-format";
-import { VerdictHeading } from "@/components/result/verdict-heading";
+import { Stage } from "@/components/result/stage";
+import { VerdictHeader } from "@/components/result/verdict-header";
 import { ResultCard } from "@/components/shared/result-card";
 
 type Props = { params: Promise<{ id: string }> };
@@ -73,31 +74,31 @@ export default async function ResultPage({ params }: Props) {
   return (
     <section className="flex-1 bg-background text-foreground" data-record={record.id}>
       <div className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6 md:pb-20 lg:px-8">
-        <div className="flex items-center justify-between gap-4">
-          <Link href="/classify" className={QUIET_LINK}>
-            <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={2} />
+        <div data-anim="fade" className="flex items-center justify-between gap-4">
+          <Link href="/classify" className={`group ${QUIET_LINK}`}>
+            <ArrowLeft
+              aria-hidden="true"
+              className="size-4 transition-transform duration-200 ease-out group-hover:-translate-x-0.5"
+              strokeWidth={2}
+            />
             {copy.back}
           </Link>
           <CopyButton icon="link" label={copy.copyLink} copiedLabel={copy.copied.link} failedLabel={copy.copyFailed} />
         </div>
 
-        <header className="mt-10 md:mt-14">
-          <p className="text-xs uppercase tracking-wider text-muted-foreground">
-            {copy.eyebrow} · <span className="font-mono tabular-nums">{recordHandle(record.id)}</span>
-          </p>
-          <div className="mt-4">
-            <VerdictHeading verdict={record.verdict} />
-          </div>
-          <p className="mt-4 max-w-[70ch] text-lg text-muted-foreground">{COPY.verdictNote[record.verdict]}</p>
-        </header>
+        <VerdictHeader record={record} />
 
         <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
           <div>
             <EvidenceImage image={record.image} alt={record.description} />
-            <div className="mt-6">
-              <h2 className="text-xs uppercase tracking-wider text-muted-foreground">{copy.saw}</h2>
-              <p className="mt-2 max-w-[70ch] text-base">{record.description}</p>
-            </div>
+            <Stage delay={RESULT_STAGE.image} className="mt-6">
+              <h2 data-anim="rise" style={seq(2)} className="text-xs uppercase tracking-wider text-muted-foreground">
+                {copy.saw}
+              </h2>
+              <p data-anim="rise" style={seq(3)} className="mt-2 max-w-[70ch] text-base">
+                {record.description}
+              </p>
+            </Stage>
           </div>
 
           <div className="space-y-10">
@@ -108,33 +109,34 @@ export default async function ResultPage({ params }: Props) {
               confidence={record.confidence}
               showVerdict={false}
             />
-            <div>
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">{copy.standardEyebrow}</p>
-              <h2 className="mt-2 text-2xl font-medium leading-tight tracking-tight">{copy.standard}</h2>
-              <div className="mt-4">
-                <CriteriaTable criteria={record.criteria} />
-              </div>
-            </div>
+            <Assessment criteria={record.criteria} />
           </div>
         </div>
 
-        <div className="mt-14 md:mt-20">
-          <h2 className="text-2xl font-medium leading-tight tracking-tight">{copy.record.heading}</h2>
+        <Stage delay={RESULT_STAGE.record} className="mt-14 md:mt-20">
+          <h2 data-anim="rise" className="text-2xl font-medium leading-tight tracking-tight">
+            {copy.record.heading}
+          </h2>
           <div className="mt-4">
             <RecordDetails record={record} />
           </div>
-          <p className="mt-4 text-sm text-muted-foreground">{copy.aiNotice}</p>
-        </div>
-
-        <div className="mt-10 hidden md:block">
-          <Link href="/classify" className={BUTTON}>
-            {copy.again}
-          </Link>
-        </div>
+          <p data-anim="fade" style={seq(0, 500)} className="mt-4 text-sm text-muted-foreground">
+            {copy.aiNotice}
+          </p>
+          <div data-anim="rise" style={seq(0, 600)} className="mt-10 hidden md:block">
+            <Link href="/classify" className={BUTTON}>
+              {copy.again}
+            </Link>
+          </div>
+        </Stage>
       </div>
 
-      {/* On a phone the next action stays within reach while the record is on screen. */}
-      <div className="sticky bottom-0 z-10 border-t border-border bg-background px-4 py-3 md:hidden">
+      {/* On a phone the next action stays within reach while the record is on screen. It arrives after the verdict has landed. */}
+      <div
+        data-anim="rise"
+        style={seq(0, 700)}
+        className="sticky bottom-0 z-10 border-t border-border bg-background px-4 py-3 md:hidden"
+      >
         <Link href="/classify" className={`${BUTTON} w-full justify-center`}>
           {copy.again}
         </Link>

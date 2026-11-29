@@ -1,7 +1,9 @@
 import { EyeOff } from "lucide-react";
 import type { ClassificationRecord } from "@/lib/api/backend";
 import { RESULTS_COPY } from "@/lib/copy.results";
-import { LoadingImage } from "@/components/shared/loading-image";
+import { RESULT_STAGE, seq } from "@/lib/motion";
+import { EvidencePhoto } from "@/components/result/evidence-photo";
+import { Stage } from "@/components/result/stage";
 
 /**
  * The classified image in a fixed 4:3 box, so the layout never jumps. A record
@@ -12,27 +14,33 @@ export function EvidenceImage({ image, alt }: { image: ClassificationRecord["ima
 
   if (!image) {
     return (
-      <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 border border-dashed border-input bg-muted px-6 text-center">
-        <EyeOff aria-hidden="true" className="size-6 text-muted-foreground" strokeWidth={1.5} />
-        <p className="text-sm font-medium">{withheld.label}</p>
-        <p className="max-w-xs text-sm text-muted-foreground">{withheld.body}</p>
-      </div>
+      <Stage delay={RESULT_STAGE.image}>
+        <div
+          data-anim="fade"
+          className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 border border-dashed border-input bg-muted px-6 text-center"
+        >
+          <EyeOff data-anim="rise" style={seq(1)} aria-hidden="true" className="size-6 text-muted-foreground" strokeWidth={1.5} />
+          <p data-anim="rise" style={seq(2)} className="text-sm font-medium">
+            {withheld.label}
+          </p>
+          <p data-anim="rise" style={seq(3)} className="max-w-xs text-sm text-muted-foreground">
+            {withheld.body}
+          </p>
+        </div>
+      </Stage>
     );
   }
 
   return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden border border-border bg-secondary">
-      {/* The bytes come from the backend's own /api/images route, which can be slow on a cold start: LoadingImage covers the wait. */}
-      <LoadingImage
+    <Stage delay={RESULT_STAGE.image}>
+      <EvidencePhoto
         src={image.url}
         alt={alt}
         width={image.width}
         height={image.height}
-        decoding="async"
         loadingLabel={loading}
         errorLabel={unavailable}
-        className="absolute inset-0 size-full object-contain"
       />
-    </div>
+    </Stage>
   );
 }

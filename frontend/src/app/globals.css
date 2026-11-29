@@ -163,6 +163,73 @@
   from, to { visibility: visible; }
 }
 
+/*
+ * Entrance motion for the results page (lib/motion.ts, components/result/stage.tsx).
+ *
+ * `data-anim` plays a one-shot entrance from the first paint. It is CSS alone,
+ * so a server-rendered page animates before it hydrates and is complete if it
+ * never does. Each keyframe set only has a `from`: the element ends as its own
+ * styles say. `--i` staggers siblings and `--anim-delay` offsets one element or
+ * a group. A <Stage> that is still below the fold when it mounts holds its
+ * animations back ("armed") and releases them as it scrolls in ("shown").
+ * Reduced motion and print get the finished page.
+ */
+@property --i {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@layer components {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    [data-anim] {
+      animation-duration: var(--anim-ms, 600ms);
+      animation-timing-function: var(--anim-ease, cubic-bezier(0.22, 1, 0.36, 1));
+      animation-fill-mode: both;
+      animation-delay: calc(var(--stage-delay, 0ms) + var(--anim-delay, 0ms) + var(--i) * var(--anim-step, 70ms));
+    }
+    [data-anim="fade"] { animation-name: anim-fade; }
+    [data-anim="rise"] { animation-name: anim-rise; }
+    [data-anim="pop"] { animation-name: anim-pop; }
+    [data-anim="grow-x"] { animation-name: anim-grow-x; transform-origin: left center; }
+    [data-anim="grow-y"] { animation-name: anim-grow-y; transform-origin: center bottom; }
+    /* For an SVG stroke with pathLength="1". */
+    [data-anim="draw"] { animation-name: anim-draw; stroke-dasharray: 1; }
+
+    /* Important, so an armed element stays hidden whatever utilities it carries. */
+    [data-stage="armed"][data-anim],
+    [data-stage="armed"] [data-anim] {
+      animation: none !important;
+      opacity: 0 !important;
+    }
+    /* A stage that waited for the scroll has no reason to wait again for its turn in the page's opening sequence. */
+    [data-stage="shown"] {
+      --stage-delay: 0ms !important;
+    }
+  }
+}
+
+@keyframes anim-fade {
+  from { opacity: 0; }
+}
+@keyframes anim-rise {
+  from { opacity: 0; transform: translateY(0.75rem); }
+}
+@keyframes anim-pop {
+  from { opacity: 0; transform: scale(0.8); }
+  60% { opacity: 1; transform: scale(1.04); }
+}
+@keyframes anim-grow-x {
+  from { transform: scaleX(0); }
+}
+@keyframes anim-grow-y {
+  from { transform: scaleY(0); }
+}
+@keyframes anim-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
