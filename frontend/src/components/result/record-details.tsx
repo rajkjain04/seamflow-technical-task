@@ -27,7 +27,7 @@ function Row({ i, label, children }: { i: number; label: string; children: React
   );
 }
 
-/** Everything needed to trace the answer: when, how long it took, and which versions of the prompt, schema and policy. */
+/** The record behind the answer: its id, when it was made, how long it took, and the image size. */
 export function RecordDetails({ record }: { record: ClassificationRecord }) {
   const copy = RESULTS_COPY.result;
   const labels = copy.record;
@@ -46,18 +46,6 @@ export function RecordDetails({ record }: { record: ClassificationRecord }) {
       </Row>
       <Row i={4} label={labels.dimensions}>
         {image ? `${image.width} × ${image.height} px` : labels.none}
-      </Row>
-      <Row i={5} label={labels.prompt}>
-        <span className="break-all">{record.prompt_version}</span>
-      </Row>
-      <Row i={6} label={labels.schema}>
-        <span className="break-all">{record.schema_version}</span>
-      </Row>
-      <Row i={7} label={labels.policy}>
-        <span className="break-all">{record.policy_version}</span>
-      </Row>
-      <Row i={8} label={labels.source}>
-        {record.source}
       </Row>
     </dl>
   );
